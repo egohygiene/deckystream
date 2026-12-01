@@ -86,8 +86,8 @@
     {
       "path": "steamdeck/capture/THIRD_PARTY_NOTICES.md",
       "sha256": "d8c031b8fc963dcf5ebfb6f0db337fc551f7c568fadf3a5baf61f7399292a2e3",
-      "license": "MIT AND LGPL-2.1-or-later",
-      "scope": "Actual included capture headers and their retained source/license notices; not a relicensing of runtime dependencies."
+      "license": "LicenseRef-PerHeader-MIT-and-LGPL",
+      "scope": "Actual included capture header notices are authoritative for each PipeWire/SPA MIT, GStreamer LGPL-2.0-or-later and GLib LGPL-2.1-or-later file; this aggregate description does not replace those notices or relicense runtime dependencies."
     },
     {
       "path": "steamdeck/decky/LICENSE.LGPL-2.1",

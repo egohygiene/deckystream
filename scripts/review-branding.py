@@ -114,6 +114,8 @@ def check_review_state(proposal, root):
     if state == "proposed-owner-review":
         if approval is not None:
             raise ValueError("Proposed branding cannot claim owner approval")
+        if any(row.get("humanApproval") is not None for row in proposal.get("artwork", [])):
+            raise ValueError("Proposed artwork cannot claim human approval")
     elif state == "accepted-owner-review":
         if not isinstance(approval, dict) or not all(
                 isinstance(approval.get(key), str) and approval[key].strip()

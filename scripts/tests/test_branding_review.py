@@ -151,6 +151,13 @@ class BrandingReview(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Proposed branding cannot claim owner approval"):
                 review.audit(self.root)
 
+    def test_proposed_individual_artwork_cannot_claim_human_approval(self):
+        def invented(value):
+            value["artwork"][0]["humanApproval"] = {"status": "approved"}
+        with self.proposal(invented):
+            with self.assertRaisesRegex(ValueError, "Proposed artwork cannot claim human approval"):
+                review.audit(self.root)
+
     def test_later_actual_review_can_be_recorded_without_a_permanent_null_policy(self):
         name = "owner-decision-test-fixture.md"
         evidence = self.root / name

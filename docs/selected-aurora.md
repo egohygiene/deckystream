@@ -6,7 +6,9 @@ lowercase **deckystream**. Stable brand ID `decky-stream`, installed `deckystrea
 `deckystream` names, repository trust and storage remain compatible.
 
 Read the [exact-source local results and remaining device/rights gates](aurora-integration-checkpoint.md)
-and [current review packet](aurora-owner-packet.md).
+and [current brand/license/publisher proposal](migration-brand-packet.md).
+The older [aurora owner packet](aurora-owner-packet.md) retains its historical
+source and migration facts; it does not describe today's destination or rights.
 
 ## Source and exports
 
@@ -40,6 +42,7 @@ Read-only checks:
 
 ```sh
 python3 scripts/generate-aurora-kit.py --raster --check
+python3 scripts/review-branding.py --format json
 python3 scripts/generate-aurora-ui.py --check
 python3 scripts/generate-product.py --check
 ```
@@ -69,14 +72,14 @@ connections. Existing required tests and package/network presets remain.
 | Creative direction | Owner selected 01 / aurora; final production artwork/device adoption is separate |
 | Actual authors/tools | Recorded image-generation operation; separately authored Codex vector/source; pinned Inkscape/font exports |
 | Source contract | Manually authored Identity v1 consumer source, checked with the existing immutable validator pin; no production compiler claim |
-| Governance | Approval/provenance decisions and adopted token layers remain empty; no organization palette or approval invented |
-| Rights/license | Existing code/font notices retained; final artwork rights/license treatment and name clearance remain owner facts |
-| Destination/publisher | Current repository remains `szmyty/obsgod`; future slug `deckystream`, destination owner/organization unresolved |
+| Governance | Current approval/provenance decisions and adopted token layers remain empty; later actual owner-reviewed adoption is allowed through its supported workflow |
+| Rights/license | Seven existing source-notice files retained; MIT proposed for original vectors/generated hero only within rights actually held, with owner approval still null |
+| Destination/publisher | Repository is `egohygiene/deckystream`; GitHub Releases there is proposed, with authorized publisher responsibility confirmed during release review |
 | Consumer/target proof | Actual Decky/SteamOS/controller/headset/provider and new-install adoption remain the owner test/migration gates |
 
 Source/export checks support a reviewable candidate, not a rights grant or product
-release. The owner now prepares/migrates before final testing; see the
-[brand adoption packet](migration-brand-packet.md) and [active roadmap](../ROADMAP.md).
+release. The source migration is complete; see the
+[brand and publisher proposal](migration-brand-packet.md) and [active roadmap](../ROADMAP.md).
 Final source qualification and machine/Steam Deck observations remain explicit
 in the carried-forward finalization checklist. All 230 original criteria/dependencies
 remain intact. No Identity repository change, release, deployment, migration,
