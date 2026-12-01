@@ -1,37 +1,86 @@
-# Protect main while keeping owner and bot access
+# Prepare main and release-tag protection
 
-Run this from a checkout using your ordinary administrator GitHub CLI login:
+The repository contains a proposed policy; merging it does not apply settings.
+Run this from the reviewed checkout using your ordinary administrator GitHub CLI
+login. Existing injected or stored authentication is used; the script does not
+ask you to supply a token or print credentials.
 
 ```sh
-python3 scripts/protect-main.py
-python3 scripts/protect-main.py --apply
+python3 scripts/protect-main.py --include-release-tags
 ```
 
-The first command previews the exact ruleset; the second creates and verifies
-it. It targets only `egohygiene/deckystream` repository ID `1467389697` and
-`refs/heads/main`. Existing unrelated rules are preserved. An identical named
-rule is a no-op; a differently configured named rule is preserved and refused.
+This is a **read-only preview**, including repository/admin and selected app
+identity checks. Review the displayed policy and existing rules in
+[repository settings](https://github.com/egohygiene/deckystream/settings/rules).
+After owner review, the concrete command to create missing policies and read
+each one back is:
 
-The active rule prevents deletion, force pushes and direct writes without a
-pull request. It requires zero approving reviews and no CI status checks.
-Repository admins, the verified ChatGPT Codex Connector app and Dependabot
-have an always-bypass exception, including force pushes and deletion. The
-assistant acts through its existing user or app credential, not a separate
-GitHub user. Bypass does not grant repository write permissions.
+```sh
+python3 scripts/protect-main.py --include-release-tags --apply
+```
+
+It targets only `egohygiene/deckystream`, repository ID `1467389697`, with these
+separately named policies:
+
+| Policy | Scope | Required behavior |
+| --- | --- | --- |
+| `deckystream-main-owner-and-bots` | `refs/heads/main` | Prevent deletion, force pushes and direct writes without a pull request; zero approving reviews and no required CI contexts. |
+| `deckystream-release-tags-owner-and-bots` | `refs/tags/v*`, including RC tags | Prevent deletion and movement of an existing tag; permit creation of a new tag by an actor with repository write permission. |
+
+The original `python3 scripts/protect-main.py` and `--apply` commands still
+select **main only**. No status check is invented or bypassed by this helper.
+Required checks and review policy can be tightened after their actual names and
+publication behavior are reviewed.
+
+Both policies deliberately allow repository administrators (repository role ID
+`5`), ChatGPT Codex Connector (verified app ID `1144995`) and Dependabot (verified
+app ID `29110`) to bypass them at any time, including deletion or moving refs.
+This is the requested owner/selected-bot access, so these policies do not promise
+absolute tag immutability. The assistant acts through its existing user or app
+credential. **Bypass never grants repository write permission.** App slugs and
+their actual repository installations are verified; Dependabot is built in.
+
+Future release automation can create a fresh `v*` tag using its own reviewed
+`contents: write` permission without inheriting the Codex app's bypass. No
+`github-actions` or generic bot bypass is added. Moving a published release tag
+is not a rollback strategy: publish a new corrected version instead. The tag
+policy includes `update` as well as deletion/force-push restrictions: even moving
+an existing tag to a descendant commit is blocked without bypass. It deliberately
+omits the separate `creation` restriction, so fresh tags remain possible. GitHub
+documents these as [separate ref rules](https://docs.github.com/en/rest/repos/rules#create-a-repository-ruleset).
 
 Other installed GitHub Apps can be explicitly included:
 
 ```sh
-python3 scripts/protect-main.py --apply --app exact-installed-app-slug
+python3 scripts/protect-main.py --include-release-tags --app exact-installed-app-slug
 ```
 
-Include additional apps when first creating the rule. If it already exists,
-inspect and deliberately edit it in GitHub; the script will not replace it.
-There is no generic all-bots or all-future-bots bypass role. Workflow
-`GITHUB_TOKEN` permissions are separate from the Codex app's access; the current
-artifact-building workflows do not need to push to `main`.
+Add `--apply` only after reviewing the expanded bypass. Include additional apps
+when first creating the selected policies. There is no all-bots or future-bots
+bypass. Current artifact-building workflows do not push to main, publish a
+release, deploy, or change repository settings.
 
-Dependency review needs a separate repository setting. Enable **Dependency
-Graph** at <https://github.com/egohygiene/deckystream/settings/security_analysis>,
-then rerun the dependency-review jobs. The branch command does not enable it,
-modify other security settings or claim any checks passed.
+Existing unrelated policies are preserved. Identical selected policies are
+no-ops; inherited, duplicate or differently configured selected names are
+refused before any creation. The script never updates or deletes a rule. Inspect
+and deliberately edit an existing policy in GitHub when a change is intended.
+GitHub does not make creation of two policies atomic: if a later request fails,
+an earlier verified policy remains saved. Inspect current settings after any
+ambiguous response rather than blindly retrying. Do not run concurrent applies.
+
+A repository admin role is necessary but the active credential must also be
+allowed to use the repository Administration API. A `403`, missing app visibility
+or failed readback is a limitation to resolve with the owner's normal admin
+login, not proof of applied protection. The helper does not refresh credentials
+or weaken policies to get past a refusal. A successful **preview** proves reads
+and the prepared policy; only a successful `--apply` with the reported readback
+links proves those named policies were saved. Review effective inherited rules
+separately. No live application was performed by the implementation of #34.
+
+Dependency review depends on the separate **Dependency Graph** setting at
+<https://github.com/egohygiene/deckystream/settings/security_analysis> and actual
+PR checks. Keep it enabled. The protection command does not change it or other
+security settings, and a saved rule does not claim any checks passed.
+
+See [the maintenance playbook](maintenance-playbook.md) for dependency triage,
+release review and rollback boundaries.

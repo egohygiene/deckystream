@@ -4,6 +4,7 @@ import copy
 import importlib.util
 import io
 from pathlib import Path
+import subprocess
 import unittest
 from unittest.mock import patch
 
@@ -27,8 +28,10 @@ class GitHub:
         self.rulesets = [{"id": 42, "name": "unrelated stronger rule", "source_type": "Repository",
                           "source": M.REPOSITORY}]
         self.detail = None
+        self.tag_detail = None
         self.selected_repositories = []
         self.saved = None
+        self.created = {}
 
     def request(self, method, path, body=None):
         self.calls.append((method, path, copy.deepcopy(body)))
@@ -44,20 +47,33 @@ class GitHub:
         if path.startswith("/repos/" + M.REPOSITORY + "/rulesets?"):
             return copy.deepcopy(self.rulesets)
         if path.endswith("/rulesets/7"):
-            return copy.deepcopy(self.detail or {**self.saved, "id": 7})
+            return copy.deepcopy(self.detail or self.created.get(7))
+        if path.endswith("/rulesets/8"):
+            return copy.deepcopy(self.tag_detail or self.created.get(8))
         if method == "POST" and path.endswith("/rulesets"):
             self.saved = copy.deepcopy(body)
-            return {**body, "id": 7}
+            identity = 7
+            used = {rule["id"] for rule in self.rulesets} | set(self.created)
+            while identity in used:
+                identity += 1
+            self.created[identity] = {**copy.deepcopy(body), "id": identity}
+            return copy.deepcopy(self.created[identity])
         raise AssertionError((method, path))
 
-    def own_rule(self, changed=False):
-        self.rulesets.append({"id": 7, "name": M.NAME, "source_type": "Repository", "source": M.REPOSITORY})
-        self.detail = {**M.desired([
+    def own_rule(self, changed=False, tags=False):
+        identity, name = (8, M.TAG_NAME) if tags else (7, M.NAME)
+        self.rulesets.append({"id": identity, "name": name, "source_type": "Repository", "source": M.REPOSITORY})
+        policy = M.desired_release_tags if tags else M.desired
+        detail = {**policy([
             {"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always"},
             {"actor_id": 1144995, "actor_type": "Integration", "bypass_mode": "always"},
-            {"actor_id": 29110, "actor_type": "Integration", "bypass_mode": "always"}]), "id": 7}
+            {"actor_id": 29110, "actor_type": "Integration", "bypass_mode": "always"}]), "id": identity}
         if changed:
-            self.detail["rules"].append({"type": "required_signatures"})
+            detail["rules"].append({"type": "required_signatures"})
+        if tags:
+            self.tag_detail = detail
+        else:
+            self.detail = detail
 
 
 class MainRuleset(unittest.TestCase):
@@ -78,6 +94,7 @@ class MainRuleset(unittest.TestCase):
         self.assertIn('"include": [\n        "refs/heads/main"', output)
         self.assertIn('"required_approving_review_count": 0', output)
         self.assertIn("Read-only preview", output)
+        self.assertNotIn(M.TAG_NAME, output)
         self.assertIsNone(api.saved)
 
     def test_apply_creates_exactly_one_own_rule_then_reads_it_back(self):
@@ -147,6 +164,171 @@ class MainRuleset(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "not visible as installed for this repository"):
             self.run_script(api, ["--apply"])
         self.assert_read_only(api)
+
+    def test_release_tag_preview_preserves_creation_for_future_publisher(self):
+        api = GitHub()
+        output = self.run_script(api, ["--include-release-tags"])
+        self.assert_read_only(api)
+        self.assertIn('"refs/tags/v*"', output)
+        self.assertIn(M.TAG_NAME, output)
+        policy = M.desired_release_tags([])
+        self.assertEqual(policy["target"], "tag")
+        self.assertEqual({rule["type"] for rule in policy["rules"]}, {"deletion", "non_fast_forward", "update"})
+        self.assertNotIn("creation", {rule["type"] for rule in policy["rules"]})
+
+    def test_apply_both_policies_preflights_all_then_verifies_each_creation(self):
+        api = GitHub()
+        output = self.run_script(api, ["--include-release-tags", "--apply"])
+        writes = [c for c in api.calls if c[0] != "GET"]
+        self.assertEqual([c[2]["name"] for c in writes], [M.NAME, M.TAG_NAME])
+        self.assertTrue(all(c[0] == "POST" for c in writes))
+        self.assertEqual(api.calls[-1][:2], ("GET", "/repos/" + M.REPOSITORY + "/rulesets/8"))
+        self.assertEqual(api.created[7]["bypass_actors"], api.created[8]["bypass_actors"])
+        self.assertIn("Verified release-tag protection", output)
+
+    def test_identical_main_and_tags_are_noop_and_order_does_not_matter(self):
+        api = GitHub()
+        api.own_rule()
+        api.own_rule(tags=True)
+        api.detail["rules"].reverse()
+        api.tag_detail["bypass_actors"].reverse()
+        output = self.run_script(api, ["--include-release-tags", "--apply"])
+        self.assert_read_only(api)
+        self.assertEqual(output.count("already exists; nothing changed"), 2)
+
+    def test_existing_main_does_not_prevent_adding_missing_tag_policy(self):
+        api = GitHub()
+        api.own_rule()
+        self.run_script(api, ["--include-release-tags", "--apply"])
+        writes = [c for c in api.calls if c[0] != "GET"]
+        self.assertEqual(len(writes), 1)
+        self.assertEqual(writes[0][2]["name"], M.TAG_NAME)
+
+    def test_conflicting_tag_policy_refuses_before_creating_missing_main(self):
+        api = GitHub()
+        api.own_rule(changed=True, tags=True)
+        original = copy.deepcopy(api.tag_detail)
+        with self.assertRaisesRegex(SystemExit, "will not weaken or replace"):
+            self.run_script(api, ["--include-release-tags", "--apply"])
+        self.assert_read_only(api)
+        self.assertEqual(api.tag_detail, original)
+
+    def test_duplicate_named_or_inherited_tag_policy_is_refused(self):
+        for inherited in (False, True):
+            with self.subTest(inherited=inherited):
+                api = GitHub()
+                api.own_rule(tags=True)
+                if inherited:
+                    api.rulesets[-1]["source_type"] = "Organization"
+                else:
+                    api.rulesets.append(copy.deepcopy(api.rulesets[-1]))
+                with self.assertRaises(SystemExit):
+                    self.run_script(api, ["--include-release-tags", "--apply"])
+                self.assert_read_only(api)
+
+    def test_duplicate_list_members_cannot_hide_a_missing_rule_or_actor(self):
+        for field in ("rules", "bypass_actors"):
+            with self.subTest(field=field):
+                api = GitHub()
+                api.own_rule()
+                api.detail[field][1] = copy.deepcopy(api.detail[field][0])
+                with self.assertRaisesRegex(SystemExit, "will not weaken or replace"):
+                    self.run_script(api, ["--apply"])
+                self.assert_read_only(api)
+
+    def test_changed_default_app_identity_cannot_gain_bypass(self):
+        api = GitHub()
+        api.apps["dependabot"] = 999
+        with self.assertRaisesRegex(SystemExit, "App identity could not be verified"):
+            self.run_script(api, ["--apply"])
+        self.assert_read_only(api)
+
+    def test_selected_installation_accepts_only_this_repository(self):
+        api = GitHub()
+        api.installations[0]["repository_selection"] = "selected"
+        api.selected_repositories = [{"id": M.REPOSITORY_ID}]
+        self.run_script(api, [])
+        self.assert_read_only(api)
+
+    def test_invalid_explicit_app_slug_is_refused(self):
+        for slug in ("", "Any-Bot", "../apps/dependabot", "all*"):
+            with self.subTest(slug=slug):
+                api = GitHub()
+                with self.assertRaisesRegex(SystemExit, "exact lowercase GitHub App slug"):
+                    self.run_script(api, ["--apply", "--app", slug])
+                self.assert_read_only(api)
+
+    def test_malformed_repository_or_installation_response_refuses_without_writes(self):
+        api = GitHub()
+        api.repository["permissions"] = None
+        with self.assertRaisesRegex(SystemExit, "repository/main/admin check failed"):
+            self.run_script(api, ["--apply"])
+        self.assert_read_only(api)
+        api = GitHub()
+        api.installations[0]["repository_selection"] = "unknown"
+        with self.assertRaisesRegex(SystemExit, "repository selection could not be verified"):
+            self.run_script(api, ["--apply"])
+        self.assert_read_only(api)
+
+    def test_readback_difference_stops_before_creating_second_rule(self):
+        api = GitHub()
+        request = api.request
+
+        def changed_readback(method, path, body=None):
+            result = request(method, path, body)
+            if method == "GET" and path.endswith("/rulesets/7"):
+                result["enforcement"] = "disabled"
+            return result
+
+        with patch.object(M, "api", side_effect=changed_readback), contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaisesRegex(SystemExit, "Saved rule needs inspection"):
+                M.main(["--apply", "--include-release-tags"])
+        self.assertEqual([c[0] for c in api.calls if c[0] != "GET"], ["POST"])
+
+    def test_permission_refusal_does_not_retry_or_leak_diagnostic(self):
+        private = b"HTTP 403 secret-token-value"
+        result = subprocess.CompletedProcess([], 1, b"", private)
+        with patch.object(M.subprocess, "run", return_value=result) as run:
+            with self.assertRaisesRegex(SystemExit, "authentication or permission") as error:
+                M.api("GET", "/repos/" + M.REPOSITORY)
+        run.assert_called_once()
+        self.assertNotIn("secret-token-value", str(error.exception))
+
+    def test_existing_gh_auth_is_used_without_requesting_token_variables(self):
+        result = subprocess.CompletedProcess([], 0, b'{"ok": true}', b"")
+        with patch.object(M.subprocess, "run", return_value=result) as run:
+            self.assertEqual(M.api("GET", "/repos/" + M.REPOSITORY), {"ok": True})
+        command = run.call_args.args[0]
+        self.assertEqual(command[:6], ["gh", "api", "--hostname", "github.com", "--method", "GET"])
+        self.assertNotIn("env", run.call_args.kwargs)
+
+    def test_absent_gh_or_timed_out_read_stops_safely(self):
+        for exception, message in ((FileNotFoundError(), "CLI is unavailable"),
+                                   (subprocess.TimeoutExpired("gh", 60), "read could not finish")):
+            with self.subTest(exception=type(exception).__name__):
+                with patch.object(M.subprocess, "run", side_effect=exception) as run:
+                    with self.assertRaisesRegex(SystemExit, message):
+                        M.api("GET", "/repos/" + M.REPOSITORY)
+                run.assert_called_once()
+
+    def test_uncertain_create_is_never_automatically_retried(self):
+        for response in (subprocess.TimeoutExpired("gh", 60),
+                         subprocess.CompletedProcess([], 1, b"", b"HTTP 403 private-details"),
+                         subprocess.CompletedProcess([], 0, b"invalid-json private-details", b"")):
+            with self.subTest(response=type(response).__name__):
+                kwargs = {"side_effect": response} if isinstance(response, Exception) else {"return_value": response}
+                with patch.object(M.subprocess, "run", **kwargs) as run:
+                    with self.assertRaisesRegex(SystemExit, "Inspect repository rules") as error:
+                        M.api("POST", "/repos/" + M.REPOSITORY + "/rulesets", {"name": M.NAME})
+                run.assert_called_once()
+                self.assertNotIn("private-details", str(error.exception))
+
+    def test_invalid_list_response_is_a_safe_refusal(self):
+        for response in ({}, {"installations": [None]}, {"installations": {}}):
+            with self.subTest(response=response):
+                with patch.object(M, "api", return_value=response):
+                    with self.assertRaisesRegex(SystemExit, "Unsupported GitHub list response"):
+                        M.pages("/user/installations", "installations")
 
 
 if __name__ == "__main__":

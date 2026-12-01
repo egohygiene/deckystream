@@ -1,5 +1,30 @@
 # Current work
 
+## Professional v1 draft review — #34 and #32, 2026-12-01
+
+The owner requested these first two scopes as separate draft PRs, with defaults
+chosen during implementation and reviewed together afterward. Main started at
+`14acbc67b429a50a8bedfcbd7ed6d31a6f8ff14a`; no merge, live protection application,
+release or deployment is part of this draft checkpoint. Remaining #27–#34 work
+and #17–#19 acceptance stay under #1; optional auth #8 stays independent.
+
+#34 integrates the original React-types #36 and Rollup #37 patch heads, weekly
+routine-only dependency groups, an opt-in release-tag protection policy and a
+short maintenance playbook. [The dependency review](docs/dependency-review.md)
+explains why @decky/ui 5 (#35) needs the later Steam/Decky compatibility pass.
+The read-only combined protection preview succeeded with injected authentication;
+actual rules remain unapplied pending owner review. Policies deliberately retain
+administrator/Codex/Dependabot bypass; no blanket trust for future bots.
+
+Pinned Go 1.27.4, Node 24.19.0/npm 11.9.0 and Python 3.12.14 execute here.
+Frontend typecheck, 162 tests, build, npm audit (zero vulnerabilities) and the
+pinned Go vulnerability scan passed after the two patches. Source-bound hosted
+results and the genuine ACT capacity outcome must be recorded for the committed
+draft. The workspace has about 414 MiB free; do not prune preserved work, repeat
+unchanged capacity failures or spend. Source review is not actual Deck evidence.
+
+Earlier sections below preserve prior checkpoints, not current-source passes.
+
 ## One-command Desktop installer — issues #17–#19
 
 Initial draft PR #23 at `34728b9` passed 338 local backend cases with two
