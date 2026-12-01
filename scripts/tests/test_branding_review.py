@@ -171,6 +171,10 @@ class BrandingReview(unittest.TestCase):
                 result = review.audit(self.root)
                 self.assertEqual(result["proposalStatus"], "accepted-owner-review")
                 self.assertEqual(result["ownerApproval"]["evidence"], name)
+                self.assertEqual(result["inputs"][name], review.digest(evidence.read_bytes()))
+                evidence.write_text("Changed test fixture only; still not an actual approval.\n")
+                changed = review.audit(self.root)
+                self.assertNotEqual(result["sourceSHA256"], changed["sourceSHA256"])
         finally:
             evidence.unlink()
 

@@ -250,6 +250,9 @@ def audit(root=ROOT):
                  ".identity/governance/provenance.json", "steamdeck/decky/src/aurora-brand.mjs",
                  "README.md", "scripts/review-branding.py"):
         inputs[path] = digest(read(root, path))
+    if review_state == "accepted-owner-review":
+        evidence = proposal["ownerApproval"]["evidence"]
+        inputs[evidence] = digest(read(root, evidence))
     output_rows.extend({"path": KIT + path, "sha256": digest(read(root, KIT + path)),
                         "bytes": len(read(root, KIT + path))}
                        for path in ("aurora-manifest.json", FULL_ZIP))
