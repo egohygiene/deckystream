@@ -1,5 +1,25 @@
 # Decision records
 
+## Selected brand review proposal — 2026-12-01
+
+The settled deckystream name, egohygiene repository and 01/aurora direction are
+retained. #32 proposes retaining MIT for code and offering MIT for original
+project artwork, with preserved notices and generated-hero provenance. It does
+not establish exclusive ownership, copyright eligibility, third-party rights or
+trademark clearance. Actual rights and owner approvals remain proposed/null
+until the owner's recorded review. CC0 or CC BY for original artwork are
+alternatives described in the review packet; none is silently selected.
+
+Retain the immutable optional Identity source pin already in the consumer lock
+for this bounded source-preview scope. The published v1.0.0 validator rejects
+this consumer's nullable guidance, while the exact retained source validator
+accepts it. Do not pretend that source pin is a release, wait indefinitely for
+an anticipated release, or change Identity from this repository. The local
+draft exporter verifies source consistency, not official production adoption.
+See [the source/rights/Identity review packet](docs/migration-brand-packet.md)
+for the exact inspection, proposed publisher boundary and real remaining facts.
+
+
 ## Primary product naming — owner instruction, 2026-11-22
 
 The owner requested replacing active `obsgod` naming with lowercase

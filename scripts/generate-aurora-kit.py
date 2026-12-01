@@ -29,6 +29,7 @@ PROFILE = "orbital-stream-aurora"
 MANIFEST = "aurora-manifest.json"
 SCHEMA = "deckystream.selected-brand-kit/v1"
 SOURCE = ".identity/candidates/aurora/"
+PNG_PREVIEW_GUIDE = b"deckystream aurora PNG previews\n\nExtract this ZIP. Every PNG is an ordinary image. Start with readme-header.png. Transparent marks and the pale wordmark need a dark background; mark-on-light.png contains a dark inset plate for use on light pages. Favicons are intentionally tiny. SVG/JSON/CSS are editable source/metadata, not photo formats. These are review candidates; final rights and actual device acceptance remain separate.\n"
 REFERENCES = {
     ".identity/candidates/concepts/orbital-stream-color-alternatives.png": "4e2076ce7ba139a97d1ecf3b730de6db0cb15d9452cfcefbd8885b2af7b9c801",
     ".identity/candidates/concepts/orbital-stream-board.png": "5301893b21e08872262cced4e6415e117ddf20900e0ee64e816f912b298c8a5e",
@@ -265,7 +266,7 @@ def render(root=ROOT, raster=False):
         previews = {Path(path).name: data for path, data in files.items() if path.endswith(".png")}
         if len(previews) != sum(path.endswith(".png") for path in files):
             raise ValueError("PNG download names collide")
-        previews["START-HERE.txt"] = b"deckystream aurora PNG previews\n\nExtract this ZIP. Every PNG is an ordinary image. Start with readme-header.png. Transparent marks and the pale wordmark need a dark background; mark-on-light.png contains a dark inset plate for use on light pages. Favicons are intentionally tiny. SVG/JSON/CSS are editable source/metadata, not photo formats. These are review candidates; final rights and actual device acceptance remain separate.\n"
+        previews["START-HERE.txt"] = PNG_PREVIEW_GUIDE
         files["deckystream-aurora-png.zip"] = helper.deterministic_zip(previews, "deckystream-aurora-png")
     sources = {path: digest(data) for path, data in inputs.items()}
     files[MANIFEST] = encoded({"schema": SCHEMA, "profile": PROFILE, "approval": "proposed-unapproved", "status": "selected-direction; unapproved-production-candidate", "identity_revision": lock["revision"], "sources": sources, "source_sha256": digest(encoded(sources)), "toolchain": toolchain, "outputs": {path: {"sha256": digest(data), "bytes": len(data)} for path, data in sorted(files.items())}, "limits": ["Candidate exports, not approved Identity compiler output", "Image generation is not deterministic; downstream exports are pinned to its unchanged source", "Final rights, owner/publisher and target adoption remain explicit", "Decorative color does not establish observed stream state"]})

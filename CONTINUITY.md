@@ -1,5 +1,33 @@
 # Current work
 
+## Selected branding/licensing draft — #32, 2026-12-01
+
+The owner requested #34 and #32 first as independent draft PRs for review.
+The maintenance scope is [PR #38](https://github.com/egohygiene/deckystream/pull/38)
+at `895ee31616365e9fab50763676221fb930e082a2`; it is not merged into this branding
+branch. Both drafts start from main `14acbc67b429a50a8bedfcbd7ed6d31a6f8ff14a`.
+Current workflow is draft review, not automatic merge, live settings, rights
+approval or publication. Other professional v1 issues #27–#34 and retained
+#17–#19 acceptance remain under #1; optional auth remains #8.
+
+#32 retains the exact selected aurora masters and concepts. It prepares a
+concrete MIT code/original-art proposal with generated-hero/third-party limits,
+exact source/notices/derivative inventory and an offline audit. Human/governance
+approval fields remain proposed/null. A real stale identity-source hash in the
+kit manifest/archive needs deterministic repair; that does not require changing
+the rendered artwork. Use [the owner packet](docs/migration-brand-packet.md),
+not a future unpublished Identity release, for the usable scoped pin choice.
+
+Pinned local tools execute. The workspace has roughly 414 MiB free, so no
+large ACT/native allocation, cache pruning or spending is authorized. #34's
+actual ACT preflight refused before probe/workflow allocation; its read-only
+protection preview succeeded, and live rules remain unapplied. Each draft needs
+its own exact-source checks; historical green receipts below qualify only the
+recorded older revisions. Actual device/provider/adoption tests remain unrun.
+
+Earlier sections below preserve previous checkpoints, not current-source passes.
+
+
 ## One-command Desktop installer — issues #17–#19
 
 Initial draft PR #23 at `34728b9` passed 338 local backend cases with two

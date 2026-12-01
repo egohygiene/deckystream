@@ -155,7 +155,7 @@
   },
   "profile": "orbital-stream-aurora",
   "schema": "deckystream.selected-brand-kit/v1",
-  "source_sha256": "f0e99fa947016798bc15480d7dae38ed286266a9d630fc7fdd79048a271e21e5",
+  "source_sha256": "a463babea25f8cbb981a2d28fb7bda06aa20482fc2f474fef97ef2f7ac14230e",
   "sources": {
     ".identity/candidates/aurora/hero-generation.json": "e81d0d34aa1045784184430d9c8b6cff4e16699879277e9bc3224ef99d515312",
     ".identity/candidates/aurora/hero-master.png": "6b3c458e2f81b9d31435fcbc87c86e8f5c8ad7df579dfca34f578beac5e75b2c",
@@ -171,10 +171,10 @@
     ".identity/candidates/concepts/orbital-stream-gradient-icon.png": "4c59ae9c7716c3889bd837071b55cef0e8641419405ded250f8d73620eab5f49",
     ".identity/candidates/concepts/selection.json": "800b30fadb99ed014c3b0b4e4ed8bdf81971808ba3580bca9104951ced7ea7be",
     ".identity/governance/approvals.json": "e96c088f11ded1d42a60872e3de0384299615b778c4927f20f1b441bd9db7bc9",
-    ".identity/identity.json": "1d6ff33e1def27298238c36fbf90c5e44ddd1ef4a8633152b094366af4130107",
+    ".identity/identity.json": "1a96bbf039342850e4cd348b4751ea5dc84ea9d03e034e9061bb109831895448",
     ".identity/toolchain.lock.json": "15e37a8b4b1e10bab3414166e4a48fb6040543622d7a8a45270179d0d26416c6",
     "branding/licenses/DejaVu.txt": "e180b3d65bf650dffffd71dd21b6180767b469a18dd87e1d8552be69bb9ecdf0",
-    "scripts/generate-aurora-kit.py": "f11ec37965d9936e3a30c6e38439c5aae32bbd4fc5972905b248af506d59db70",
+    "scripts/generate-aurora-kit.py": "18a4643a0b10accf257b3db2d3d4cf7239da4a25c1192431d338825798676e2e",
     "scripts/generate-brand-kit.py": "7550197dd0adb409cb541d3725dfe1267570085d395e2b95cabc7ad35c725916"
   },
   "status": "selected-direction; unapproved-production-candidate",
