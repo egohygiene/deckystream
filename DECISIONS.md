@@ -1,5 +1,35 @@
 # Decision records
 
+## Owner-requested preparation closure — 2026-12-04
+
+The owner said, "as long as they are in repo standalone too then that's fine"
+and requested closing both scopes and starting the next two. Merge the reviewed
+maintenance and brand-preparation drafts, preserve standalone artwork and close
+their bounded preparation issues against evidence. Continue #27 and #28 as draft
+PRs. This accepts continuing with the prepared packet; it supplies no additional
+legal rights, final asset-adoption, publisher or release facts. Keep those actual
+approval records honest and their remaining production decisions under #1/#18.
+
+
+## Selected brand review proposal — 2026-12-01
+
+The settled deckystream name, egohygiene repository and 01/aurora direction are
+retained. #32 proposes retaining MIT for code and offering MIT for original
+project artwork, with preserved notices and generated-hero provenance. It does
+not establish exclusive ownership, copyright eligibility, third-party rights or
+trademark clearance. Actual rights and owner approvals remain proposed/null
+until the owner's recorded review. CC0 or CC BY for original artwork are
+alternatives described in the review packet; none is silently selected.
+
+Retain the immutable optional Identity source pin already in the consumer lock
+for this bounded source-preview scope. The published v1.0.0 validator rejects
+this consumer's nullable guidance, while the exact retained source validator
+accepts it. Do not pretend that source pin is a release, wait indefinitely for
+an anticipated release, or change Identity from this repository. The local
+draft exporter verifies source consistency, not official production adoption.
+See [the source/rights/Identity review packet](docs/migration-brand-packet.md)
+for the exact inspection, proposed publisher boundary and real remaining facts.
+
 ## Professional v1 maintenance proposal — 2026-12-01
 
 The owner requested #34 and #32 first, as separate draft PRs for review. Routine

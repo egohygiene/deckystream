@@ -23,14 +23,29 @@ provider-viewer proof and safe session/update/recovery/removal. Actual device,
 required platform/CI/review, rights and independent adoption evidence remain
 explicit. Prepared code and native/browser checks do not pass those cases.
 
-The latest observed published Identity stable is v1.0.0. The consumer's existing
-lock explicitly uses unreleased additive source `cfb6c29`; do not relabel that pin
-or assume the anticipated new release exists. Complete the actual applicable
-release/rights/adoption decisions through the
-[branding packet](migration-brand-packet.md). Publisher/contact, final artwork
-license/approval, signing or disclosed unsigned policy, final v1 tag/assets and
-concrete publication remain owner decisions. Release publication, site
-deployment and old-repository retirement are separate actions.
+Fresh Identity inspection on 2026-12-01 still found stable v1.0.0 and rc.2.
+The consumer retains the verified optional-source implementation `cfb6c29`:
+the actual stable validator fails on its null guidance, while this pinned
+validator passes. This useful source-preview scope does not wait for a future
+release or claim released compiler conformance. Read the
+[concrete branding/publisher choices and comparison evidence](migration-brand-packet.md)
+and [machine-readable proposal](../.identity/review/production-proposal.json).
+
+The proposed default keeps existing MIT code/notices and uses MIT for original
+vectors and the generated hero only to the extent the owner may license them.
+Existing copyright is retained upstream attribution, not artwork ownership proof.
+Owner approval remains null; actual rights restrictions and final asset adoption
+are recorded during review. The recommended delivery is an explicitly unsigned
+RC with exact source/artifact hashes in this repository's GitHub Releases until
+a real signing identity is configured. It is a proposal, not a release approval.
+Run `python3 scripts/review-branding.py --format json` for the current source,
+38 exports, archives, seven source notices and UI/site/README byte consistency;
+pixel reproduction and final source/platform/device checks remain separate.
+
+Confirm the authorized publisher, actual final source/artifacts and applicable
+publication approval after qualification. Release publication, site deployment
+and old-repository retirement are separate actions. No new contact email, legal
+entity, trademark clearance, signature or support commitment is invented.
 
 ## Historical packets
 

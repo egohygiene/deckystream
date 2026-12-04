@@ -1,5 +1,61 @@
 # Current work
 
+## Owner-requested merge and next batch — 2026-12-04
+
+The owner requested closing the first two preparation scopes and continuing
+with #27 release/version automation and #28 installer presentation, as separate
+drafts. #38 merged at `79312dadcd6e0459a4cc97836982b1634994d9f2`; #39 integrates
+that source before its merge. Preserve both earlier records below as history.
+The branding issue closes its concrete preparation scope; actual artwork rights,
+production asset adoption, publisher identity and release approval remain under
+#1/#18. No new human approval, ownership or trademark fact was supplied.
+
+The fresh cloud workspace is available with about 30 GiB free; previous local
+capacity receipts do not describe this new machine. Rebootstrap the pinned
+supported tools and perform a new ACT preflight before claiming availability.
+Protection preview succeeded; the create request stopped without verified
+application. Read live rules before any retry; preserve the administrator owner
+command and actual outcome separately from the saved source policy.
+
+
+## Selected branding/licensing draft — #32, 2026-12-01
+
+The owner requested #34 and #32 first as independent draft PRs for review.
+The maintenance scope is [PR #38](https://github.com/egohygiene/deckystream/pull/38)
+at `895ee31616365e9fab50763676221fb930e082a2`; it is not merged into this branding
+branch. Branding is [PR #39](https://github.com/egohygiene/deckystream/pull/39).
+Both drafts start from main `14acbc67b429a50a8bedfcbd7ed6d31a6f8ff14a`.
+Current workflow is draft review, not automatic merge, live settings, rights
+approval or publication. Other professional v1 issues #27–#34 and retained
+#17–#19 acceptance remain under #1; optional auth remains #8.
+
+#32 retains the exact selected aurora masters and concepts. It prepares a
+concrete MIT code/original-art proposal with generated-hero/third-party limits,
+exact source/notices/derivative inventory and an offline audit. Human/governance
+approval fields remain proposed/null. The real stale identity-source hash in the
+kit manifest/archive is repaired without changing the rendered artwork. The
+guide uses one identical byte constant so its audit does not trust the ZIP's own
+guide. Use [the owner packet](docs/migration-brand-packet.md),
+not a future unpublished Identity release, for the usable scoped pin choice.
+
+The offline audit and 18 focused regressions pass, including coordinated
+source/export/archive drift and proposed individual-art approval refusal. Exact
+Inkscape 1.4/font raster reproduction, UI/product/support drift, the offline site
+build/check and its 12 safety cases pass. The hash-pinned retained Identity
+validator passes with no diagnostics; released v1.0.0 reproduces the two null
+guidance IDN1003 failures. Neither source validation nor a consistent export is
+human rights approval or official production adoption.
+
+Pinned local tools execute. The workspace has roughly 414 MiB free; large
+ACT/native allocation remains capacity-gated. Preserve caches/work and use
+available free hosted checks. #34's
+actual ACT preflight refused before probe/workflow allocation; its read-only
+protection preview succeeded, and live rules remain unapplied. Each draft needs
+its own exact-source checks; historical green receipts below qualify only the
+recorded older revisions. Actual device/provider/adoption tests remain unrun.
+
+Earlier sections below preserve previous checkpoints, not current-source passes.
+
 ## Professional v1 draft review — #34 and #32, 2026-12-01
 
 The owner requested these first two scopes as separate draft PRs, with defaults
