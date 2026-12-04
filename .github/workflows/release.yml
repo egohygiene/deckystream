@@ -1,0 +1,139 @@
+name: Deliberate release preparation and publication
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: 'prepare downloads/checks a plan; qualify requests missing CI; publish requires actual approval'
+        type: choice
+        options: [prepare, qualify, publish]
+        default: prepare
+        required: true
+      revision:
+        description: 'Full current main SHA, not a moving branch or a PR merge SHA'
+        type: string
+        required: true
+      approval_json:
+        description: 'Publish only: actual completed owner approval JSON bound to a previously reviewed plan SHA'
+        type: string
+        required: false
+      confirmation:
+        description: 'Publish only: publish vVERSION FULL_SHA'
+        type: string
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: deliberate-deckystream-release
+  cancel-in-progress: false
+jobs:
+  qualify:
+    if: inputs.operation == 'qualify'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ inputs.revision }}
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Request existing CI at exact main; no release or pass is implied
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SELECTED_REVISION: ${{ inputs.revision }}
+        run: python3 scripts/release_proposal.py --qualify-source "$SELECTED_REVISION"
+  prepare:
+    if: inputs.operation != 'qualify'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+    outputs:
+      revision: ${{ steps.identity.outputs.revision }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ inputs.revision }}
+          fetch-depth: 0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version: '1.27.4'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Validate selected source and stage verified qualified bytes
+        id: identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SELECTED_REVISION: ${{ inputs.revision }}
+        run: |
+          go mod download
+          python3 scripts/release_publisher.py plan --revision "$SELECTED_REVISION" --output "$RUNNER_TEMP/release-plan"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          value = json.loads((Path(os.environ['RUNNER_TEMP']) / 'release-plan/plan.json').read_text())
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as stream:
+              stream.write('revision=' + value['revision'] + '\n')
+          PY
+      - name: Retain the plan and blank approval template for owner review
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: deckystream-release-plan-${{ steps.identity.outputs.revision }}
+          path: ${{ runner.temp }}/release-plan/
+          if-no-files-found: error
+          retention-days: 14
+  publish:
+    if: inputs.operation == 'publish'
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: read
+      checks: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.prepare.outputs.revision }}
+          fetch-depth: 0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version: '1.27.4'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Download this run's prepared plan, never a moving latest artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SELECTED_REVISION: ${{ needs.prepare.outputs.revision }}
+        run: |
+          mkdir -m 700 "$RUNNER_TEMP/publish-plan"
+          gh run download "$GITHUB_RUN_ID" --repo egohygiene/deckystream --name "deckystream-release-plan-$SELECTED_REVISION" --dir "$RUNNER_TEMP/publish-plan"
+      - name: Publish only the exact owner-approved plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          go mod download
+          python3 - <<'PY'
+          import json, os, subprocess, sys
+          from pathlib import Path
+          inputs = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text()).get('inputs', {})
+          raw = inputs.get('approval_json', '')
+          if not raw or len(raw.encode()) > 65536:
+              raise SystemExit('Actual plan-bound owner approval JSON is required; no publication was attempted.')
+          value = json.loads(raw)
+          path = Path(os.environ['RUNNER_TEMP']) / 'owner-publication-approval.json'
+          descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+          with os.fdopen(descriptor, 'w') as stream:
+              json.dump(value, stream)
+          subprocess.run([sys.executable, 'scripts/release_publisher.py', 'publish',
+              '--plan', str(Path(os.environ['RUNNER_TEMP']) / 'publish-plan'),
+              '--approval', str(path), '--confirm', inputs.get('confirmation', '')], check=True)
+          PY
