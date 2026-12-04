@@ -1,5 +1,21 @@
 # Decision records
 
+## Installer presentation integration — proposal, 2026-12-04
+
+Keep the existing installer and release reader as the operation/trust boundary;
+the new shared stdlib helper owns presentation only. Fixed public stage events
+enter a bounded private log; child output and authorization-bearing setup links
+are not copied there. Machine inspection stays JSON-only and redirected output
+stays plain. Default public exit codes remain compatible; only matching verified
+bootstrap/runtime code opts into an internal result protocol for declined,
+interrupted or installed-with-setup-failure outcomes.
+
+A receipt, terminal output or renderer-finalization failure cannot change a
+completed installation's classification or trigger rollback. An installed app
+with a failed setup launch remains installed and receives an actionable next
+step. These choices preserve explicit consent, output state, private data and
+legacy recovery; they do not authorize a stream, release or deployment.
+
 ## Version and installer source defaults — proposal, 2026-12-04
 
 Use a single plain SemVer VERSION (first proposed public test version

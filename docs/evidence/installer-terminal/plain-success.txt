@@ -1,0 +1,24 @@
+fixture preview; no installation or broadcast was performed
+
+   .----.
+  /  ~  \   deckystream
+  \  ~  /   your game. your stream.
+   '----'
+
+  version 1.0.0-rc.1 | preview | source aaaaaaaaaaaa
+  [1/7] Local package verification
+  [ok] Local package verification - completed
+  [2/7] Decky Loader connection
+  [ready] Decky Loader connection - already ready
+  [3/7] OBS dependency setup
+  [ready] OBS dependency setup - already ready
+  [4/7] Output and recovery safety
+  [ok] Output and recovery safety - completed
+  [5/7] Decky plugin installation
+  [ok] Decky plugin installation - completed
+  [6/7] Desktop application activation
+  [ok] Desktop application activation - completed
+  [skip] Local configuration - not requested
+
+  [installed] Installation completed. Open gaming mode > ... > Decky > deckystream.
+  1.0.0-rc.1 | preview | source aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa

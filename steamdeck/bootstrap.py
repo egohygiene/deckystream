@@ -188,6 +188,36 @@ def verify_payload(archive, work, meta, raw_manifest, updater, releases):
     return package
 
 
+def _notice(message, *, error=False):
+    """Reporting is best-effort and must not replace the engine's real result."""
+    try:
+        print(message, file=sys.stderr if error else sys.stdout, flush=True)
+    except (OSError, ValueError):
+        pass
+
+
+def _present(terminal, action, *arguments):
+    if terminal is not None:
+        try:
+            getattr(terminal, action)(*arguments)
+        except Exception:
+            _notice("Progress reporting is unavailable. The actual operation outcome is unchanged.", error=True)
+
+
+def save_progress(work, values):
+    if work is None:
+        return False
+    try:
+        # Attempts are new private directories; never clobber an existing receipt.
+        with (work / "progress.json").open("x", encoding="utf-8") as stream:
+            stream.write(json.dumps(values, indent=2) + "\n")
+        _notice("Filtered progress receipt: " + str(work / "progress.json") + ". It contains no stream key or raw installer output.")
+        return True
+    except (OSError, ValueError, TypeError):
+        _notice("Could not save the progress receipt. The actual operation outcome is unchanged. Inspect this terminal and the retained candidate before retrying.", error=True)
+        return False
+
+
 def main(argv=None, *, bundle_path=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--inspect", action="store_true", help="Show bundled version/source without networking or installation")
@@ -197,34 +227,60 @@ def main(argv=None, *, bundle_path=None):
     parser.add_argument("--verify-only", action="store_true", help="Verify the complete package without loading it or contacting Decky")
     parser.add_argument("--check", action="store_true", help="Also probe supported Decky in Desktop Mode without installing")
     parser.add_argument("--no-launch", action="store_true", help="Finish after installation; configure in the Decky panel")
+    parser.add_argument("--plain", action="store_true", help="Use plain terminal output without colour")
+    parser.add_argument("--verbose", action="store_true", help="Show additional fixed public progress details, never raw child logs")
     args = parser.parse_args(argv)
-    work = None
+    work = terminal = meta = None
+    artifact_channel = None
     installation_attempted = False
     stage = "bootstrap-metadata"
+    outcome = "failed"
+    result_code = 1
     os.umask(0o077)
     try:
         releases = sibling("releases")
         meta = metadata(releases)
+        artifact_channel = "preview" if releases.version_key(meta["version"])[3] == 0 else "stable"
         if args.version is not None and args.version != meta["version"]:
             raise BootstrapError("The requested version does not match this bootstrap. Download the bootstrap from that exact release.")
         if args.inspect:
             print(json.dumps({key: meta[key] for key in ("version", "revision", "repository", "platform", "dirty")}, sort_keys=True))
             return 0
+        ui = sibling("installer_ui")
+        plan = ["identity"] + ([] if args.verify_only else ["prerequisites"])
+        plan += ["delivery", "download", "verification"]
+        if args.check:
+            plan.append("decky")
+        elif not args.verify_only:
+            plan.append("installation")
+        terminal = ui.Terminal(plan, plain=args.plain, verbose=args.verbose)
+        _present(terminal, 'banner')
+        _present(terminal, 'start', "identity")
+        _present(terminal, 'identity', meta["version"], artifact_channel, meta["revision"])
+        _present(terminal, 'result', "identity")
         if args.channel == "stable" and releases.version_key(meta["version"])[3] == 0:
             raise BootstrapError("This is a preview build. Add --channel preview to deliberately select it; stable does not select prereleases.")
         if args.check and args.verify_only:
             raise BootstrapError("Choose --check or --verify-only.")
         if not args.verify_only:
+            _present(terminal, 'start', "prerequisites")
             player_preflight()
+            _present(terminal, 'result', "prerequisites", "ready")
         paths = sibling("paths")
         updater = sibling("update")
         work = private_attempt(paths, Path.home())
-        print("Private candidate and progress receipt: " + str(work), flush=True)
+        _notice("Private candidate and progress receipt: " + str(work))
+        _present(terminal, 'attach_log', work)
+        _present(terminal, 'diagnostic', "local-delivery" if args.delivery else "public-download")
+        _present(terminal, 'diagnostic', "no-broadcast")
         stage = "delivery-verification"
+        _present(terminal, 'start', "delivery")
         candidate, assets, raw_manifest = descriptor(meta, args.channel, args.delivery, bundle_path, releases)
+        _present(terminal, 'result', "delivery")
         name = "deckystream-deck_" + meta["version"] + "_linux_amd64.tar.gz"
         archive = work / name
         stage = "runtime-download"
+        _present(terminal, 'start', "download")
         if args.delivery:
             data = read_file(args.delivery / name, releases.MAX_ARCHIVE)
             verify_bytes(data, assets[name])
@@ -233,39 +289,57 @@ def main(argv=None, *, bundle_path=None):
             releases.download_archive(candidate, archive)
             if archive.stat().st_size != assets[name]["size"]:
                 raise BootstrapError("The downloaded archive length does not match the delivery inventory.")
+        _present(terminal, 'result', "download")
         stage = "runtime-verification"
+        _present(terminal, 'start', "verification")
         package = verify_payload(archive, work, meta, raw_manifest, updater, releases)
+        _present(terminal, 'result', "verification")
         if args.verify_only:
-            stage = "verified-only"
-            print("Verified deckystream " + meta["version"] + " at " + meta["revision"] + ". No runtime package code or Decky operation was executed.")
+            stage = outcome = "verified-only"
+            _present(terminal, 'diagnostic', "verification-only")
+            result_code = 0
         elif args.check:
             stage = "decky-probe"
+            _present(terminal, 'start', "decky")
             decky = updater.load_module("deckystream_bootstrap_probe", package / "decky.py")
             report = decky.status()
             if not report.get("ok"):
+                _present(terminal, 'result', "decky", "unavailable")
+                _present(terminal, 'explain', "missing-decky")
                 raise BootstrapError("Decky is unavailable or unsupported. Install/update Decky from https://decky.xyz/, keep normal Steam open in Desktop Mode, and retry.")
-            stage = "ready-to-install"
-            print("Verified package and supported Decky connection. Nothing was installed.")
+            _present(terminal, 'result', "decky", "ready")
+            stage = outcome = "ready-to-install"
+            result_code = 0
         else:
             stage = "installer-running"
-            print("Verified download. The existing installer will now check Decky, output state and dependencies. It never starts a broadcast.", flush=True)
+            _present(terminal, 'start', "installation")
+            _notice("Verified download. The existing installer will now check Decky, output state and dependencies. It never starts a broadcast.")
             command = [sys.executable, str(package / "install.py")]
             if args.no_launch:
                 command.append("--no-launch")
+            # The negotiated result protocol is cosmetic/reporting only. It
+            # cannot authorize dependencies or bypass any installer preflight.
+            progress_v1 = "installer_ui.py" in json.loads(raw_manifest)["files"]
+            if progress_v1:
+                command += ["--bootstrap-progress-v1", "--no-banner"]
+                if args.plain:
+                    command.append("--plain")
+                if args.verbose:
+                    command.append("--verbose")
             installation_attempted = True
-            result = subprocess.run(command, stdin=sys.stdin)
-            if result.returncode:
-                raise BootstrapError("The installer stopped. Read the terminal message above; rerun this same build to verify or repair. Do not delete settings or recordings.")
-            stage = "installed"
-            print("Installed version: " + meta["version"] + ". Open Gaming Mode → ••• → Decky → deckystream.")
-            print("Desktop Applications → Multimedia provides setup, update and uninstall. OBS and other plugins remain separate.")
-        (work / "progress.json").write_text(json.dumps({"schema_version": 1, "stage": stage,
-            "version": meta["version"], "revision": meta["revision"], "installation_attempted": installation_attempted,
-            "device_acceptance": "unrun", "publication": "not-performed"}, indent=2) + "\n")
-        print("Filtered progress receipt: " + str(work / "progress.json") + ". It contains no stream key or raw installer output.")
-        return 0
+            child = subprocess.run(command, stdin=sys.stdin)
+            if child.returncode:
+                outcome = ui.BOOTSTRAP_OUTCOMES.get(child.returncode, "installer-stopped") if progress_v1 else "installer-stopped"
+                stage = outcome
+                _present(terminal, 'result', "installation", "declined" if outcome == "declined" else "interrupted" if outcome == "interrupted" else "failed")
+                _notice("The installer stopped. Read the terminal message above; rerun this same build to verify or repair. Do not delete settings or recordings.", error=True)
+            else:
+                _present(terminal, 'result', "installation")
+                stage = outcome = "installed"
+                result_code = 0
+                _notice("Desktop Applications > Multimedia provides setup, update and uninstall. OBS and other plugins remain separate.")
     except KeyboardInterrupt:
-        print("Bootstrap interrupted. Rerun the same complete build to verify or repair; do not remove your settings or media.", file=sys.stderr)
+        _notice("Bootstrap interrupted. Rerun the same complete build to verify or repair; do not remove your settings or media.", error=True)
         outcome = "interrupted"
     except (OSError, RuntimeError, ValueError, KeyError, TypeError, tarfile.TarError, subprocess.SubprocessError):
         # Only controlled bootstrap/release errors are suitable for public output.
@@ -276,16 +350,23 @@ def main(argv=None, *, bundle_path=None):
         if "updater" in locals():
             safe_errors += (updater.UpdateError,)
         if isinstance(error, safe_errors):
-            print(str(error), file=sys.stderr)
+            _notice(str(error), error=True)
         else:
-            print("Bootstrap could not verify this candidate. Retry with the complete matching build and check your connection/free space.", file=sys.stderr)
+            _notice("Bootstrap could not verify this candidate. Retry with the complete matching build and check your connection/free space.", error=True)
         outcome = "failed"
-    if work is not None:
+    # Save reporting only after the engine result has been determined. In
+    # particular, a receipt failure after child exit zero is still success.
+    if terminal is not None:
         try:
-            (work / "progress.json").write_text(json.dumps({"schema_version": 1, "stage": stage,
-                "outcome": outcome, "installation_attempted": installation_attempted,
-                "publication": "not-performed"}, indent=2) + "\n")
-        except OSError:
-            print("Could not save the progress receipt. Inspect the terminal outcome and retained candidate before retrying.", file=sys.stderr)
-        print("Retained private recovery candidate and filtered receipt: " + str(work), file=sys.stderr)
-    return 1
+            _present(terminal, 'finish', outcome)
+        finally:
+            _present(terminal, 'close')
+    values = {"schema_version": 1, "stage": stage, "outcome": outcome,
+              "installation_attempted": installation_attempted,
+              "device_acceptance": "unrun", "publication": "not-performed"}
+    if meta is not None:
+        values.update(version=meta["version"], revision=meta["revision"], channel=artifact_channel, selection_channel=args.channel)
+    save_progress(work, values)
+    if work is not None and result_code:
+        _notice("Retained private recovery candidate and filtered receipt: " + str(work), error=True)
+    return result_code

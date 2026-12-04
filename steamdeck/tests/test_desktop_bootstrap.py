@@ -167,6 +167,23 @@ class DesktopBootstrapTests(unittest.TestCase):
             self.assertEqual(B.main(["--verify-only"], bundle_path=self.pyz), 1)
             self.assertEqual(B.main(["--version", "9.0.0", "--verify-only"], bundle_path=self.pyz), 1)
 
+    def test_header_uses_artifact_channel_instead_of_lookup_selection(self):
+        for version, selection, expected in (("1.0.0-rc.1", "stable", "preview"),
+                                             ("1.0.0", "preview", "stable")):
+            with self.subTest(version=version, selection=selection):
+                work = self.root / ("channel-" + version)
+                work.mkdir(mode=0o700)
+                stdout, stderr = io.StringIO(), io.StringIO()
+                meta = dict(self.meta, version=version)
+                with mock.patch.object(B, "metadata", return_value=meta), \
+                        mock.patch.object(B, "private_attempt", return_value=work), \
+                        mock.patch.object(B, "descriptor", side_effect=B.BootstrapError("Fixture stop after identity.")), \
+                        mock.patch.object(sys, "stdout", stdout), mock.patch.object(sys, "stderr", stderr):
+                    code = B.main(["--verify-only", "--channel", selection, "--plain"], bundle_path=self.pyz)
+                self.assertEqual(code, 1)
+                self.assertIn(" | " + expected + " | source ", stdout.getvalue())
+                self.assertNotIn(" | " + selection + " | source ", stdout.getvalue())
+
     def test_root_missing_desktop_and_pipe_refuse_before_install(self):
         with mock.patch.object(B.os, "getuid", return_value=0), self.assertRaisesRegex(B.BootstrapError, "without sudo"):
             B.player_preflight()
@@ -256,6 +273,100 @@ class DesktopBootstrapTests(unittest.TestCase):
         shared.chmod(0o777)
         with self.assertRaises(ValueError):
             P.output_directory(shared / "output")
+
+
+    def installation_flow(self, *, child_code=0, progress_v1=False, receipt_failure=False):
+        work = self.root / ("presentation-" + str(len(list(self.root.iterdir()))))
+        work.mkdir(mode=0o700)
+        raw_manifest = self.raw_manifest
+        if progress_v1:
+            value = dict(self.manifest, files={**self.manifest["files"], "installer_ui.py": "c" * 64})
+            raw_manifest = json.dumps(value).encode()
+        assets = {self.name: {"size": (self.delivery / self.name).stat().st_size, "sha256": hashlib.sha256((self.delivery / self.name).read_bytes()).hexdigest()}}
+        stdout, stderr = io.StringIO(), io.StringIO()
+        real_open = Path.open
+
+        def opened(path, *args, **kwargs):
+            if receipt_failure and path.name == "progress.json":
+                raise OSError("PRIVATE_RAW_RECEIPT_ERROR")
+            return real_open(path, *args, **kwargs)
+
+        with mock.patch.object(B, "metadata", return_value=self.meta), \
+                mock.patch.object(B, "player_preflight"), \
+                mock.patch.object(B, "private_attempt", return_value=work), \
+                mock.patch.object(B, "descriptor", return_value=(None, assets, raw_manifest)), \
+                mock.patch.object(B, "verify_payload", return_value=work / "package"), \
+                mock.patch.object(B.subprocess, "run", return_value=mock.Mock(returncode=child_code)) as child, \
+                mock.patch.object(Path, "open", opened), \
+                mock.patch.object(sys, "stdout", stdout), mock.patch.object(sys, "stderr", stderr):
+            code = B.main(["--channel", "preview", "--delivery", str(self.delivery),
+                           "--no-launch", "--plain", "--verbose"], bundle_path=self.pyz)
+        return code, work, child, stdout.getvalue(), stderr.getvalue()
+
+    def test_successful_install_is_not_reclassified_when_receipt_write_fails(self):
+        code, work, child, stdout, stderr = self.installation_flow(receipt_failure=True)
+        self.assertEqual(code, 0)
+        self.assertIn("[installed] Installation completed.", stdout)
+        self.assertIn("actual operation outcome is unchanged", stderr)
+        self.assertNotIn("PRIVATE_RAW_RECEIPT_ERROR", stdout + stderr)
+        self.assertNotIn("[failed]", stdout)
+        self.assertTrue(work.exists())
+        self.assertIs(child.call_args.kwargs["stdin"], sys.stdin)
+        self.assertNotIn("stdout", child.call_args.kwargs)
+        self.assertNotIn("stderr", child.call_args.kwargs)
+
+    def test_reporter_finalization_failure_after_child_success_keeps_success(self):
+        ui = load("broken_bootstrap_presenter", ROOT / "steamdeck/installer_ui.py")
+        original = B.sibling
+        with mock.patch.object(B, "sibling", side_effect=lambda name: ui if name == "installer_ui" else original(name)), \
+                mock.patch.object(ui.Terminal, "finish", side_effect=OSError("PRIVATE_REPORTER_DETAIL")):
+            code, work, _, stdout, stderr = self.installation_flow()
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads((work / "progress.json").read_text())["outcome"], "installed")
+        self.assertIn("actual operation outcome is unchanged", stderr)
+        self.assertNotIn("PRIVATE_REPORTER_DETAIL", stdout + stderr)
+
+    def test_matching_new_runtime_negotiates_fixed_progress_codes_without_capturing_io(self):
+        for child_code, expected in ((2, "declined"), (3, "installed-setup-failed"), (130, "interrupted")):
+            with self.subTest(child_code=child_code):
+                code, work, child, stdout, _ = self.installation_flow(child_code=child_code, progress_v1=True)
+                self.assertEqual(code, 1)
+                command = child.call_args.args[0]
+                self.assertIn("--bootstrap-progress-v1", command)
+                self.assertIn("--no-banner", command)
+                self.assertIn("--plain", command)
+                self.assertIn("--verbose", command)
+                self.assertIs(child.call_args.kwargs["stdin"], sys.stdin)
+                self.assertEqual(json.loads((work / "progress.json").read_text())["outcome"], expected)
+                self.assertNotIn("[installed] Installation completed.", stdout)
+                self.assertNotIn("Nothing was installed.", stdout)
+
+    def test_old_runtime_exit_two_is_unknown_not_fabricated_dependency_decline(self):
+        code, work, child, stdout, _ = self.installation_flow(child_code=2)
+        self.assertEqual(code, 1)
+        self.assertNotIn("--bootstrap-progress-v1", child.call_args.args[0])
+        self.assertNotIn("--plain", child.call_args.args[0])
+        self.assertEqual(json.loads((work / "progress.json").read_text())["outcome"], "installer-stopped")
+        self.assertIn("changes may already be applied", stdout)
+        self.assertNotIn("[declined]", stdout)
+
+    def test_offline_and_integrity_failure_never_start_runtime_code(self):
+        for message in ("The release download failed. Check your connection and retry.",
+                        "A delivery asset has the wrong size or checksum. Nothing was installed."):
+            with self.subTest(message=message):
+                work = self.root / ("refused-" + str(len(list(self.root.iterdir()))))
+                work.mkdir(mode=0o700)
+                stdout, stderr = io.StringIO(), io.StringIO()
+                with mock.patch.object(B, "metadata", return_value=self.meta), \
+                        mock.patch.object(B, "private_attempt", return_value=work), \
+                        mock.patch.object(B, "descriptor", side_effect=B.BootstrapError(message)), \
+                        mock.patch.object(B.subprocess, "run") as child, \
+                        mock.patch.object(sys, "stdout", stdout), mock.patch.object(sys, "stderr", stderr):
+                    code = B.main(["--channel", "preview", "--verify-only", "--plain"], bundle_path=self.pyz)
+                self.assertEqual(code, 1)
+                child.assert_not_called()
+                self.assertIn(message, stderr.getvalue())
+                self.assertFalse(json.loads((work / "progress.json").read_text())["installation_attempted"])
 
 
 if __name__ == "__main__":

@@ -25,7 +25,7 @@ REPOSITORY = "egohygiene/deckystream"
 MAX_ASSET = 64 * 1024 * 1024
 MAX_METADATA = 4 * 1024 * 1024
 BOOTSTRAP_FILES = frozenset({"__main__.py", "bootstrap.py", "releases.py", "update.py",
-    "paths.py", "product.py", "bootstrap-metadata.json", "LICENSE", "THIRD_PARTY_NOTICES.md"})
+    "paths.py", "product.py", "installer_ui.py", "bootstrap-metadata.json", "LICENSE", "THIRD_PARTY_NOTICES.md"})
 AUDIT_FILES = ("release-audit.json", "sbom.spdx.json", "provenance.unsigned.json", "AUDIT-SHA256SUMS")
 
 
