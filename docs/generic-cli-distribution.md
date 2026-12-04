@@ -34,11 +34,24 @@ and inventory timestamps; it is not an assertion about when a check ran.
 From a clean committed source with the supported pinned development tools:
 
 ```sh
+export DECKYSTREAM_BUILD_VERSION="$(python3 scripts/release-version.py show --format value)"
+python3 scripts/release-version.py check
 goreleaser release --snapshot --skip=publish,sign --clean
-python3 scripts/generic-release.py audit \
+python3 scripts/generic-release.py audit --candidate \
   --revision "$(git rev-parse HEAD)" \
   --artifacts dist/snapshot --output dist/snapshot/supply-chain
 ```
+
+The maintained workflow builds the exact source `VERSION`, including real RC or
+stable embedded versions, without publishing. `--candidate` verifies that the
+metadata version equals `VERSION` from the selected clean Git revision. The
+same flag applies to `scripts/nfpm-release.py audit` for its 15 Linux packages.
+A stable candidate must be built and checked as stable; RC bytes cannot be relabelled.
+
+The older developer-snapshot mode remains explicit: without
+`DECKYSTREAM_BUILD_VERSION`, GoReleaser derives `0.0.0-dev.g<sha>`; omit
+`--candidate` only for that revision-bound historical mode. Neither mode permits
+a different source or weaker payload/license checks.
 
 The audit reads all 20 expected archives without extracting or executing them.
 It verifies outer checksums, exact flat payloads, complete notices against the
@@ -59,8 +72,11 @@ tar/zip audit and retain their own qualification work.
 in-toto/SLSA-shaped unsigned provenance per archive, `SUMMARY.json` with actual
 payload/binary/module hashes, and `AUDIT-SHA256SUMS` over these documents. Running
 the audit twice must produce the same bytes. The workflow retains this compact
-evidence and the snapshot checksum list through an Actions artifact; local ACT
-delivery proves only its local artifact service.
+evidence and the snapshot checksum list through an Actions artifact. A second artifact,
+`deckystream-generic-qualified-<full-sha>`, retains the actual `dist/snapshot/`
+payload (20 archives, 15 packages, metadata/checksums and both audit directories)
+for later independently verified publication. Uploading it is not a GitHub
+release. Local ACT delivery proves only its local artifact service.
 
 These are **unsigned, self-reported inventories**. They establish neither an
 authenticated publisher/trusted builder nor a SLSA level. A checksum is useful

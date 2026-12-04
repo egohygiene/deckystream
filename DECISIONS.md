@@ -1,5 +1,28 @@
 # Decision records
 
+## Version and installer source defaults — proposal, 2026-12-04
+
+Use a single plain SemVer VERSION (first proposed public test version
+1.0.0-rc.1); derive v-prefixed tags and preview/stable channel. Npm manifests are
+checked generated mirrors, not independent version authorities. Real package
+commands reject mismatched versions. Keep source-build dev behavior and old
+receipt/comparison fixtures honest. Canonical candidate audit mode must verify
+the source VERSION instead of weakening historical snapshot checks.
+
+Prepare reviewable release/version/changelog automation and manually invoked,
+nonpublishing-by-default delivery. Ordinary feature/main merges cannot publish
+stable or deploy. RC publication and later stable remain separately authorized
+operations against qualified exact source and actual approval/device facts.
+Stable assets are rebuilt with their own embedded version, never renamed RCs.
+
+For #28, use a small stdlib presentation helper around the existing installer:
+fixed stages/outcomes, restrained TTY-only colour, plain/NO_COLOR support and
+bounded allowlisted private logs. Preserve stdin, explicit dependency consent,
+leases/recovery and machine-readable inspect output. A failed receipt or log
+write must not change the real installation outcome. These are reviewable
+implementation choices; no actual release or deployment is approved here.
+
+
 ## Owner-requested preparation closure — 2026-12-04
 
 The owner said, "as long as they are in repo standalone too then that's fine"

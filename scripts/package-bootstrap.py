@@ -11,6 +11,7 @@ import stat
 import subprocess
 import zipfile
 
+
 ROOT = Path(__file__).resolve().parents[1]
 BOOTSTRAP_NOTICES = b"""deckystream Desktop bootstrap
 The bundled project helpers are distributed under the accompanying MIT LICENSE.
@@ -136,12 +137,15 @@ def build(version, output):
 
 
 def main():
+    from release_version import check as check_version, require_version
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", required=True)
+    parser.add_argument("--version", help="Assert the checked-out VERSION; defaults to that version")
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     try:
-        print(build(args.version, args.output))
+        version = require_version(args.version)
+        check_version()
+        print(build(version, args.output))
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
         raise SystemExit(str(error)) from None
 

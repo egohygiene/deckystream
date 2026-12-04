@@ -28,10 +28,12 @@ package registries, proxy settings and certificate bundles. The system `go`
 command must actually be the pinned Go compiler. The tools are build requirements,
 not packages Steam Deck users must install.
 
-From a clean checkout, after installing the documented development dependencies:
+From a clean checkout, after installing the documented development dependencies.
+Root `VERSION` is authoritative; omitted `--version` uses it, and an explicit
+different value refuses before building. The npm manifests are checked mirrors:
 
 ```sh
-python3 scripts/package-decky.py --version 0.1.0-deck.9 \
+python3 scripts/package-decky.py --version "$(python3 scripts/release-version.py show --format value)" \
   --output "$PWD/dist/decky-candidate-1"
 ```
 
@@ -118,7 +120,7 @@ upstream signature or independent publisher attestation. The build verifies it
 before execution. It does not automatically fetch or install a CLI binary.
 
 ```sh
-python3 scripts/package-decky.py --version 0.1.0-deck.9 \
+python3 scripts/package-decky.py --version "$(python3 scripts/release-version.py show --format value)" \
   --output "$PWD/dist/decky-candidate-cli" \
   --verify-cli /absolute/path/to/decky-0.0.7
 ```

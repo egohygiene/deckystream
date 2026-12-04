@@ -1,5 +1,38 @@
 # Current work
 
+## Next source batch — #27 and #28, 2026-12-04
+
+The owner authorized merging the first two drafts and closing their preparation
+issues, then implementing these next two as separate reviewable drafts. #38 is
+merged at `79312dadcd6e0459a4cc97836982b1634994d9f2`; #39's combined integration
+head is `f501b0043727d3efc9c09c8335f653dba8fb94fc`, with fresh required checks
+running before merge. #34 is closed against its prepared-policy/owner-command
+fallback; the create attempt failed and live readback found no rules. Actual
+settings enforcement remains an explicit #1 owner operation, never a claimed pass.
+
+#27 introduces one plain SemVer VERSION, initially 1.0.0-rc.1, with derived tag
+and preview/stable channel and generated npm mirrors. Real build entrypoints
+refuse mismatched assertions. Ordinary CI remains nonpublishing; historical
+snapshot audit fixtures remain distinct from source-bound canonical candidates.
+Reviewable version/changelog proposals and deliberate publication preparation
+are source work; no public release, tag, deployment or signature is created here.
+#28 wraps the existing installer without changing consent or release trust.
+
+The restored cloud runtime is verified, but the prior checkout/tools were absent.
+A new single checkout was cloned; no additional worktree was created. Supported
+Go1.27.4 (official SHA-256 verified), Node24.19.0/npm11.9.0, Python3.12.14,
+Inkscape1.4 and the exact DejaVu font execute. The private tool activation is
+`source /workspace/.deckystream-tools/activate`. ACT0.2.97, its exact pinned image
+and action-source cache are installed. A genuine Docker bind/disk preflight at
+f501b00 passed with no shortfalls; no workflow pass follows from that preflight.
+No caches were pruned, environment template/snapshot published or money spent.
+
+The old source receipts below remain historical. Record actual committed draft
+heads, commands, platforms, hashes and failed/skipped/unavailable/unrun outcomes.
+Real Deck/controller/Flatpak/provider/adoption, final rights and public delivery
+remain under the existing acceptance issues. Keep original dependencies intact.
+
+
 ## Owner-requested merge and next batch — 2026-12-04
 
 The owner requested closing the first two preparation scopes and continuing

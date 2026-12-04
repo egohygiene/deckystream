@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+from release_version import check as check_version, require_version
 from decky_package import plugin_files, zip_payload
 
 REPO = Path(__file__).resolve().parents[1]
@@ -67,10 +68,12 @@ def capture_source(epoch):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", default="0.1.0-deck.9")
+    parser.add_argument("--version", help="Assert the checked-out VERSION; defaults to that version")
     parser.add_argument("--revision", default=None)
     parser.add_argument("--allow-dirty", action="store_true", help="Local test packages only; manifest is marked dirty")
     args = parser.parse_args()
+    args.version = require_version(args.version)
+    check_version()
     if not args.version or any(c not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-" for c in args.version):
         raise SystemExit("Invalid version")
     revision = args.revision or command("git", "rev-parse", "HEAD")
