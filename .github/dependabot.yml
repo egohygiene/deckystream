@@ -1,20 +1,43 @@
 version: 2
+# These groups cover routine version updates only. Security updates remain
+# independent of this weekly schedule; majors are reviewed in separate PRs.
 updates:
   - package-ecosystem: "npm"
     directory: "/steamdeck/decky"
     schedule:
-      interval: "daily"
+      interval: "weekly"
+      day: "monday"
+    groups:
+      routine-npm:
+        applies-to: "version-updates"
+        update-types:
+          - "minor"
+          - "patch"
     labels:
       - "dependencies"
   - package-ecosystem: "gomod"
     directory: "/"
     schedule:
-      interval: "daily"
+      interval: "weekly"
+      day: "monday"
+    groups:
+      routine-go:
+        applies-to: "version-updates"
+        update-types:
+          - "minor"
+          - "patch"
     labels:
       - "dependencies"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "daily"
+      interval: "weekly"
+      day: "monday"
+    groups:
+      routine-actions:
+        applies-to: "version-updates"
+        update-types:
+          - "minor"
+          - "patch"
     labels:
       - "dependencies"

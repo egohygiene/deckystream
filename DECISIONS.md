@@ -1,5 +1,16 @@
 # Decision records
 
+## Owner-requested preparation closure — 2026-12-04
+
+The owner said, "as long as they are in repo standalone too then that's fine"
+and requested closing both scopes and starting the next two. Merge the reviewed
+maintenance and brand-preparation drafts, preserve standalone artwork and close
+their bounded preparation issues against evidence. Continue #27 and #28 as draft
+PRs. This accepts continuing with the prepared packet; it supplies no additional
+legal rights, final asset-adoption, publisher or release facts. Keep those actual
+approval records honest and their remaining production decisions under #1/#18.
+
+
 ## Selected brand review proposal — 2026-12-01
 
 The settled deckystream name, egohygiene repository and 01/aurora direction are
@@ -19,6 +30,24 @@ draft exporter verifies source consistency, not official production adoption.
 See [the source/rights/Identity review packet](docs/migration-brand-packet.md)
 for the exact inspection, proposed publisher boundary and real remaining facts.
 
+## Professional v1 maintenance proposal — 2026-12-01
+
+The owner requested #34 and #32 first, as separate draft PRs for review. Routine
+implementation choices are delegated; policy application, rights approval and
+publication are not inferred from that delegation. Proposed maintenance defaults:
+weekly grouped minor/patch updates, separate majors and event-driven security
+updates, no auto-merge, and explicit administrator/verified-app bypass in the
+existing main policy plus an optional release-tag policy. Protect existing v*
+tags from updates/deletion while allowing a future publisher to create new tags.
+Do not grant every bot or ordinary workflow token blanket bypass.
+
+Integrate the reviewed React-types and Rollup patch PR heads in the #34 draft.
+Defer @decky/ui 5 to #29's actual Steam/Decky host compatibility review: upstream
+drops webpack Steam support, and this plugin consumes the host-provided DFL
+runtime. A typecheck cannot establish that host compatibility. See the exact
+[dependency assessment](docs/dependency-review.md) and
+[policy review instructions](docs/main-branch-protection.md). These choices are
+reviewable proposals, not an accepted new ADR or proof of live rule enforcement.
 
 ## Primary product naming — owner instruction, 2026-11-22
 
