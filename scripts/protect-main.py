@@ -1,31 +1,52 @@
 #!/usr/bin/env python3
-"""Preview/create main protection with explicit owner and installed-app bypass.
+"""Preview/create main and optional release-tag protection with explicit bypass.
 
-Default is read-only. --apply creates one named rule only; an identical rule is
-a no-op and differing existing rules are never weakened. --app adds one exact
-installed GitHub App slug. Future bots are not automatically trusted. Bypass
-does not grant repository permissions, and ordinary workflow GITHUB_TOKENs do
-not inherit another app's bypass. Current workflows need no direct-push bypass.
+Default is a read-only main preview. --include-release-tags also protects v*
+tags against deletion/movement without restricting new tag creation. --apply
+creates only missing named rules; identical rules are no-ops and differing
+existing rules are never replaced. --app selects one exact installed GitHub App
+slug. Future bots are not automatically trusted. Bypass does not grant write
+permissions, and workflow GITHUB_TOKENs do not inherit another app's bypass.
 """
 import argparse
 import json
+import re
 import subprocess
 
 REPOSITORY = "egohygiene/deckystream"
 REPOSITORY_ID = 1467389697
 NAME = "deckystream-main-owner-and-bots"
+TAG_NAME = "deckystream-release-tags-owner-and-bots"
 DEFAULT_APPS = ("chatgpt-codex-connector", "dependabot")
+DEFAULT_APP_IDS = {"chatgpt-codex-connector": 1144995, "dependabot": 29110}
 
 
 def api(method, path, body=None):
     command = ["gh", "api", "--hostname", "github.com", "--method", method, path]
     if body is not None:
         command += ["--input", "-"]
-    result = subprocess.run(command, input=json.dumps(body).encode() if body is not None else None,
-                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60)
+    try:
+        result = subprocess.run(command, input=json.dumps(body).encode() if body is not None else None,
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60)
+    except FileNotFoundError:
+        raise SystemExit("GitHub CLI is unavailable. Install gh and use your ordinary administrator login; no token is needed in this script.") from None
+    except (OSError, subprocess.TimeoutExpired):
+        if method != "GET":
+            raise SystemExit("GitHub creation outcome is unknown. Inspect repository rules before retrying; no automatic retry, replacement or deletion.") from None
+        raise SystemExit("GitHub read could not finish. Inspect current rules before retrying an apply; no automatic retry.") from None
     if result.returncode:
-        raise SystemExit("GitHub refused a request. Run with your normal administrator gh login; no token is needed in this script. Existing rules are preserved.")
-    return json.loads(result.stdout)
+        if method != "GET":
+            raise SystemExit("GitHub refused creation or its outcome is unknown. Inspect repository rules and administrator permissions before retrying; no automatic replacement or deletion.")
+        diagnostic = result.stderr.decode(errors="replace")
+        if re.search(r"\b(?:401|403)\b|authentication|not logged", diagnostic, re.IGNORECASE):
+            raise SystemExit("GitHub authentication or permission check failed. Use your ordinary administrator gh login with repository Administration read/write access; inspect current rules before retrying an apply.")
+        raise SystemExit("GitHub refused a read. Check repository access with your ordinary gh login; inspect current rules before retrying an apply.")
+    try:
+        return json.loads(result.stdout)
+    except (ValueError, UnicodeError):
+        if method != "GET":
+            raise SystemExit("GitHub creation response could not be verified. Inspect repository rules before retrying; no automatic replacement or deletion.") from None
+        raise SystemExit("GitHub returned an unsupported read response. Inspect current rules before retrying an apply.") from None
 
 
 def desired(actors):
@@ -41,12 +62,19 @@ def desired(actors):
                           "required_review_thread_resolution": False}}]}
 
 
+def desired_release_tags(actors):
+    return {"name": TAG_NAME, "target": "tag", "enforcement": "active",
+            "conditions": {"ref_name": {"include": ["refs/tags/v*"], "exclude": []}},
+            "bypass_actors": actors,
+            "rules": [{"type": "deletion"}, {"type": "non_fast_forward"}, {"type": "update"}]}
+
+
 def pages(path, key=None):
     result = []
     for page in range(1, 101):
         value = api("GET", path + "?per_page=100&page=" + str(page))
-        rows = value[key] if key else value
-        if not isinstance(rows, list):
+        rows = value.get(key) if key and isinstance(value, dict) else value if not key else None
+        if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
             raise SystemExit("Unsupported GitHub list response; no rule writes attempted.")
         result.extend(rows)
         if len(rows) < 100:
@@ -60,20 +88,32 @@ def equivalent(actual, expected):
         if isinstance(e, dict):
             return isinstance(a, dict) and all(k in a and contains(a[k], v) for k, v in e.items())
         if isinstance(e, list):
-            return (isinstance(a, list) and len(a) == len(e)
-                    and all(any(contains(x, y) for x in a) for y in e))
+            if not isinstance(a, list) or len(a) != len(e):
+                return False
+            remaining = list(a)
+            for item in e:
+                for index, actual in enumerate(remaining):
+                    if contains(actual, item):
+                        remaining.pop(index)
+                        break
+                else:
+                    return False
+            return True
         return a == e
     return contains(actual, expected)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--apply", action="store_true", help="create the displayed rule; default is read-only preview")
+    parser.add_argument("--apply", action="store_true", help="create missing selected rules; default is read-only preview")
+    parser.add_argument("--include-release-tags", action="store_true", help="also protect existing v* release tags against deletion/movement; permit new tags")
     parser.add_argument("--app", action="append", default=[], help="additional installed GitHub App slug to allow; repeatable")
     args = parser.parse_args(argv)
     repository = api("GET", "/repos/" + REPOSITORY)
-    if (repository.get("id") != REPOSITORY_ID or repository.get("full_name") != REPOSITORY
+    if (not isinstance(repository, dict)
+            or repository.get("id") != REPOSITORY_ID or repository.get("full_name") != REPOSITORY
             or repository.get("default_branch") != "main" or repository.get("archived") is not False
+            or not isinstance(repository.get("permissions"), dict)
             or repository.get("permissions", {}).get("admin") is not True):
         raise SystemExit("Exact repository/main/admin check failed; no rules changed.")
     # This is the built-in repository administrator role. The connector's
@@ -85,18 +125,24 @@ def main(argv=None):
         if not slug or any(c not in "abcdefghijklmnopqrstuvwxyz0123456789-" for c in slug):
             raise SystemExit("Use an exact lowercase GitHub App slug; no rules changed.")
         app = api("GET", "/apps/" + slug)
-        if app.get("slug") != slug or type(app.get("id")) is not int:
+        if (not isinstance(app, dict) or app.get("slug") != slug
+                or type(app.get("id")) is not int or app["id"] <= 0
+                or (slug in DEFAULT_APP_IDS and app["id"] != DEFAULT_APP_IDS[slug])):
             raise SystemExit("App identity could not be verified; no rules changed.")
         # Dependabot is built in, so it need not appear as a user installation.
         if slug != "dependabot":
             available = False
             for installation in installations:
                 if (installation.get("app_id") != app["id"]
-                        or installation.get("account", {}).get("login") != "egohygiene"):
+                        or not isinstance(installation.get("account"), dict)
+                        or installation["account"].get("login") != "egohygiene"):
                     continue
                 if installation.get("repository_selection") == "all":
                     available = True
                     break
+                if (installation.get("repository_selection") != "selected"
+                        or type(installation.get("id")) is not int or installation["id"] <= 0):
+                    raise SystemExit("Installed app repository selection could not be verified; no rules changed.")
                 repos = pages("/user/installations/" + str(installation["id"]) + "/repositories", "repositories")
                 if any(r.get("id") == REPOSITORY_ID for r in repos):
                     available = True
@@ -104,31 +150,43 @@ def main(argv=None):
             if not available:
                 raise SystemExit("Requested app is not visible as installed for this repository; no rules changed.")
         actors.append({"actor_id": app["id"], "actor_type": "Integration", "bypass_mode": "always"})
-    payload = desired(actors)
+    payloads = [("main", desired(actors))]
+    if args.include_release_tags:
+        payloads.append(("release-tag", desired_release_tags(actors)))
     current = pages("/repos/" + REPOSITORY + "/rulesets")
-    matching = [r for r in current if r.get("name") == NAME]
-    if len(matching) > 1:
-        raise SystemExit("Multiple matching rules exist; inspect them in GitHub. No rules changed.")
-    if matching:
-        rule = matching[0]
-        if rule.get("source_type") != "Repository" or rule.get("source") != REPOSITORY:
-            raise SystemExit("A matching inherited rule exists; no rules changed.")
-        detail = api("GET", "/repos/" + REPOSITORY + "/rulesets/" + str(rule["id"]))
-        if equivalent(detail, payload):
-            print("The exact main protection rule already exists; nothing changed.")
-            return
-        raise SystemExit("The named rule already has different settings. Inspect it in GitHub; this script will not weaken or replace it.")
-    print(json.dumps(payload, indent=2))
+    missing = []
+    # Inspect every selected name before any write: a conflicting tag policy
+    # must not leave an otherwise avoidable partial main-only application.
+    for label, payload in payloads:
+        matching = [r for r in current if r.get("name") == payload["name"]]
+        if len(matching) > 1:
+            raise SystemExit("Multiple matching rules exist; inspect them in GitHub. No rules changed.")
+        if matching:
+            rule = matching[0]
+            if rule.get("source_type") != "Repository" or rule.get("source") != REPOSITORY:
+                raise SystemExit("A matching inherited rule exists; no rules changed.")
+            if type(rule.get("id")) is not int or rule["id"] <= 0:
+                raise SystemExit("Existing rule identity could not be verified; no rules changed.")
+            detail = api("GET", "/repos/" + REPOSITORY + "/rulesets/" + str(rule["id"]))
+            if isinstance(detail, dict) and detail.get("id") == rule["id"] and equivalent(detail, payload):
+                print("The exact " + label + " protection rule already exists; nothing changed for this rule.")
+                continue
+            raise SystemExit("The named rule already has different settings. Inspect it in GitHub; this script will not weaken or replace it.")
+        missing.append((label, payload))
+    for _, payload in missing:
+        print(json.dumps(payload, indent=2))
     if not args.apply:
-        print("Read-only preview. Add --apply to create this rule.")
+        print("Read-only preview. Add --apply to create missing selected rules.")
         return
-    result = api("POST", "/repos/" + REPOSITORY + "/rulesets", payload)
-    if not equivalent(result, payload) or type(result.get("id")) is not int:
-        raise SystemExit("Creation response needs inspection in GitHub; do not blindly retry.")
-    actual = api("GET", "/repos/" + REPOSITORY + "/rulesets/" + str(result["id"]))
-    if not equivalent(actual, payload):
-        raise SystemExit("Saved rule needs inspection in GitHub; no automatic replacement or deletion.")
-    print("Verified main protection: https://github.com/" + REPOSITORY + "/settings/rules/" + str(result["id"]))
+    for label, payload in missing:
+        result = api("POST", "/repos/" + REPOSITORY + "/rulesets", payload)
+        if (not equivalent(result, payload) or type(result.get("id")) is not int
+                or result["id"] <= 0):
+            raise SystemExit("Creation response needs inspection in GitHub; do not blindly retry.")
+        actual = api("GET", "/repos/" + REPOSITORY + "/rulesets/" + str(result["id"]))
+        if not equivalent(actual, payload) or actual.get("id") != result["id"]:
+            raise SystemExit("Saved rule needs inspection in GitHub; no automatic replacement or deletion.")
+        print("Verified " + label + " protection: https://github.com/" + REPOSITORY + "/settings/rules/" + str(result["id"]))
 
 
 if __name__ == "__main__":

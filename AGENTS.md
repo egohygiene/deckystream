@@ -5,11 +5,14 @@ This is the fresh independent `egohygiene/deckystream` repository, default
 and [optional auth research #8](https://github.com/egohygiene/deckystream/issues/8).
 Historical issue references below retain their original `szmyty/obsgod`
 meaning; use [the carry-forward mapping](docs/history/fresh-repository-issue-mapping.json).
-The current finishing batch is the one-command installer #17, verified delivery
-#18 and bootstrap qualification #19 under #1. Reuse the existing installer and
-release reader. Device acceptance and publication remain separate evidence.
-Production WebSocket vulnerability repair #24 belongs ahead of final source
-qualification; do not apply the disposable-test alert disposition to it.
+The current campaign is professional v1 preparation #27–#34, plus the retained
+installer/delivery/qualification criteria in #17–#19 under #1. The owner asked
+for **#34 maintenance/protections and #32 branding/licensing first**, each in a
+separate draft PR for review. Choose concrete defaults and explain alternatives;
+do not merge, apply live settings or publish merely because a draft is ready.
+Reuse the existing installer and release reader. Device acceptance and
+publication remain separate evidence. Production dependency repair #24 is
+merged; its exact old checks do not qualify newer source.
 The source migration is complete; product qualification, owner tests, release
 and legacy retirement remain separate gates.
 
@@ -38,9 +41,10 @@ source; the memorial is history, not another backlog.
 - Inspect files, git status and branch before editing. Use the existing isolated
   checkout unless current instructions require otherwise; preserve others' work.
 - The completion campaign authorizes feasible plugin implementation, checks and
-  draft PR checkpoints. Current scope is [the implementation roadmap](docs/implementation-roadmap.md),
-  #76–#85 then owner tests/migration #86–#88, under parent #46. Completed #51
-  monetization/Decky Store research does not authorize paid features/submission.
+  draft PR checkpoints. Use the live #1 and #27–#34 issues and current roadmap;
+  [the implementation roadmap](docs/implementation-roadmap.md) preserves the
+  original #46/#76–#88 acceptance history. Completed original #51 research does
+  not authorize paid features/submission. Optional auth remains #8.
 - Use [pinned tools/scripts](docs/steam-deck-building.md). Preserve cloud network/
   package presets and injected authentication; do not print secrets during access
   diagnosis. End users do not need the maintainer's development toolchain.

@@ -1,13 +1,25 @@
 # Product roadmap
 
-Current finishing order: merge the qualified primary rename (#16, merged),
-then implement [bootstrap #17](https://github.com/egohygiene/deckystream/issues/17)
-and [verified delivery #18](https://github.com/egohygiene/deckystream/issues/18),
-run [qualification #19](https://github.com/egohygiene/deckystream/issues/19),
-then the shared real Steam Deck/provider test-and-fix session under #1.
-Review exact assets/rights/evidence before publication approval, verify the
-public command after approved publication, and reconcile #1 last after legacy
-retirement. Independent auth research #8 is not a manual-key v1 dependency.
+Current professional v1 journey under [#1](https://github.com/egohygiene/deckystream/issues/1):
+
+1. **#34 maintenance/protections, then #32 branding/licensing:** separate draft
+   PRs with concrete defaults and alternatives for owner review. Live protection
+   application and artwork rights/adoption approval remain distinct actions.
+2. **#27 release/version/changelog foundations and #28 installer presentation:**
+   preserve the existing #17 one-command installer and #18 verified delivery.
+3. **#29 controller/UI polish and #30 recovery/edge cases:** include the deferred
+   @decky/ui major's actual host compatibility decision before candidate freeze.
+4. **#31 branded documentation/site preparation and #33 repository final pass.**
+5. **#19 exact-candidate qualification, approved public RC and public-download
+   verification under #18**, then the shared real Steam Deck/provider test/fix
+   session. Local preparation and hosted artifacts are not public availability.
+6. Qualify rebuilt stable bytes, review the exact assets/rights/evidence before
+   publication, record adoption, and reconcile #1 last after legacy retirement.
+
+This order is prioritization, not new hard dependencies between unrelated work.
+The owner currently requested only the first two drafts before review. No merge,
+release or deployment is implied. Independent auth research #8 is outside the
+manual-key v1 critical path. The older journey below preserves original criteria.
 The [delivery guide](docs/installer-delivery.md) separates local preparation,
 CI artifacts and real public installation. No old criterion is pre-passed.
 
