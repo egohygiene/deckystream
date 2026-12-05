@@ -1,5 +1,23 @@
 # Current work
 
+## Protection helper OAuth repair — 2026-12-05
+
+#42 and #43 are merged, through main
+`0a8e5d14cc6cf8293c30f067b48f9b97c6b26d95`. The owner then confirmed that
+their ordinary gh login reads this repository with `admin: true`, but
+`GET /user/installations` returns HTTP403 requiring a GitHub App-authorized
+token. That is a helper authentication-model bug, not evidence that the owner
+needs a new credential or broader organization scope.
+
+The repair verifies public app identities/pinned IDs and the exact repository,
+then delegates actor eligibility to GitHub's ruleset creation API. Exact policy
+and independent readback checks remain; no actor is dropped and no failed write
+is retried. Preview does not claim installation/write-access verification.
+Regression tests exercise the actual gh adapter against the reported OAuth403,
+server422 refusal and incomplete creation/readback. This draft changes no live
+settings; actual owner apply/readback remains pending under #1. Earlier sections
+below retain their historical checkpoint status.
+
 ## Installer presentation draft — #28, 2026-12-04
 
 This draft is stacked on [release/version PR #42](https://github.com/egohygiene/deckystream/pull/42)

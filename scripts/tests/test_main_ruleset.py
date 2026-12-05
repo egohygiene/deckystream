@@ -3,6 +3,7 @@ import contextlib
 import copy
 import importlib.util
 import io
+import json
 from pathlib import Path
 import subprocess
 import unittest
@@ -23,13 +24,10 @@ class GitHub:
                            "permissions": {"admin": True}}
         self.apps = {"chatgpt-codex-connector": 1144995, "dependabot": 29110,
                      "another-installed-app": 123, "github-actions": 15368}
-        self.installations = [{"id": 1, "app_id": 1144995,
-                               "account": {"login": "egohygiene"}, "repository_selection": "all"}]
         self.rulesets = [{"id": 42, "name": "unrelated stronger rule", "source_type": "Repository",
                           "source": M.REPOSITORY}]
         self.detail = None
         self.tag_detail = None
-        self.selected_repositories = []
         self.saved = None
         self.created = {}
 
@@ -37,10 +35,8 @@ class GitHub:
         self.calls.append((method, path, copy.deepcopy(body)))
         if path == "/repos/" + M.REPOSITORY:
             return copy.deepcopy(self.repository)
-        if path.startswith("/user/installations?"):
-            return {"installations": copy.deepcopy(self.installations)}
-        if path.startswith("/user/installations/1/repositories?"):
-            return {"repositories": copy.deepcopy(self.selected_repositories)}
+        if path.startswith("/user/installations"):
+            raise AssertionError("Ordinary gh logins cannot use App-user installation APIs")
         if path.startswith("/apps/"):
             slug = path.rsplit("/", 1)[-1]
             return {"slug": slug, "id": self.apps[slug]}
@@ -143,27 +139,54 @@ class MainRuleset(unittest.TestCase):
                     self.run_script(api, ["--apply"])
                 self.assert_read_only(api)
 
-    def test_additional_installed_app_is_explicit_and_repeated_slug_deduplicated(self):
+    def test_additional_app_is_explicit_and_repeated_slug_deduplicated(self):
         api = GitHub()
-        api.installations.append({"id": 2, "app_id": 123, "account": {"login": "egohygiene"},
-                                  "repository_selection": "all"})
         self.run_script(api, ["--apply", "--app", "another-installed-app", "--app", "another-installed-app"])
         self.assertEqual([a["actor_id"] for a in api.saved["bypass_actors"]].count(123), 1)
         self.assertNotIn(15368, {a["actor_id"] for a in api.saved["bypass_actors"]})
 
-    def test_known_public_app_without_repository_installation_cannot_gain_bypass(self):
-        api = GitHub()
-        with self.assertRaisesRegex(SystemExit, "not visible as installed for this repository"):
-            self.run_script(api, ["--apply", "--app", "github-actions"])
-        self.assert_read_only(api)
+    def test_oauth_admin_preview_and_apply_never_require_app_user_authentication(self):
+        for arguments in (["--include-release-tags"], ["--include-release-tags", "--apply"]):
+            with self.subTest(arguments=arguments):
+                api = GitHub()
+                requested = []
 
-    def test_selected_installation_requires_this_exact_repository(self):
+                def gh(command, input=None, **kwargs):
+                    method, path = command[5:7]
+                    requested.append(path)
+                    if path.startswith("/user/installations"):
+                        return subprocess.CompletedProcess(command, 1, b"", b"gh: You must authenticate with an access token authorized to a GitHub App in order to list installations (HTTP 403)")
+                    value = api.request(method, path, json.loads(input) if input is not None else None)
+                    return subprocess.CompletedProcess(command, 0, json.dumps(value).encode(), b"")
+
+                with patch.object(M.subprocess, "run", side_effect=gh), contextlib.redirect_stdout(io.StringIO()) as output:
+                    M.main(arguments)
+                self.assertFalse(any(path.startswith("/user/") or path.startswith("/orgs/") for path in requested))
+                self.assertIn("does not verify app installation selection", output.getvalue())
+                if "--apply" in arguments:
+                    self.assertIn("Verified release-tag protection", output.getvalue())
+                else:
+                    self.assert_read_only(api)
+
+    def test_server_rejected_actor_stops_after_one_post_without_dropping_any_actor(self):
         api = GitHub()
-        api.installations[0]["repository_selection"] = "selected"
-        api.selected_repositories = [{"id": 17}]
-        with self.assertRaisesRegex(SystemExit, "not visible as installed for this repository"):
-            self.run_script(api, ["--apply"])
-        self.assert_read_only(api)
+        posts = []
+
+        def gh(command, input=None, **kwargs):
+            method, path = command[5:7]
+            body = json.loads(input) if input is not None else None
+            if method == "POST":
+                posts.append((method, path, body))
+                return subprocess.CompletedProcess(command, 1, b"", b"gh: Integration must be part of the ruleset source or owner organization; private-details (HTTP 422)")
+            return subprocess.CompletedProcess(command, 0, json.dumps(api.request(method, path, body)).encode(), b"")
+
+        with patch.object(M.subprocess, "run", side_effect=gh), contextlib.redirect_stdout(io.StringIO()) as output:
+            with self.assertRaisesRegex(SystemExit, "POST repository rulesets.*HTTP 422") as error:
+                M.main(["--include-release-tags", "--apply", "--app", "github-actions"])
+        self.assertEqual(len(posts), 1)
+        self.assertEqual({a["actor_id"] for a in posts[0][2]["bypass_actors"]}, {5, 1144995, 29110, 15368})
+        self.assertNotIn("Verified", output.getvalue())
+        self.assertNotIn("private-details", str(error.exception))
 
     def test_release_tag_preview_preserves_creation_for_future_publisher(self):
         api = GitHub()
@@ -243,13 +266,6 @@ class MainRuleset(unittest.TestCase):
             self.run_script(api, ["--apply"])
         self.assert_read_only(api)
 
-    def test_selected_installation_accepts_only_this_repository(self):
-        api = GitHub()
-        api.installations[0]["repository_selection"] = "selected"
-        api.selected_repositories = [{"id": M.REPOSITORY_ID}]
-        self.run_script(api, [])
-        self.assert_read_only(api)
-
     def test_invalid_explicit_app_slug_is_refused(self):
         for slug in ("", "Any-Bot", "../apps/dependabot", "all*"):
             with self.subTest(slug=slug):
@@ -258,17 +274,35 @@ class MainRuleset(unittest.TestCase):
                     self.run_script(api, ["--apply", "--app", slug])
                 self.assert_read_only(api)
 
-    def test_malformed_repository_or_installation_response_refuses_without_writes(self):
+    def test_malformed_repository_or_app_response_refuses_without_writes(self):
         api = GitHub()
         api.repository["permissions"] = None
         with self.assertRaisesRegex(SystemExit, "repository/main/admin check failed"):
             self.run_script(api, ["--apply"])
         self.assert_read_only(api)
         api = GitHub()
-        api.installations[0]["repository_selection"] = "unknown"
-        with self.assertRaisesRegex(SystemExit, "repository selection could not be verified"):
+        api.apps["chatgpt-codex-connector"] = True
+        with self.assertRaisesRegex(SystemExit, "App identity could not be verified"):
             self.run_script(api, ["--apply"])
         self.assert_read_only(api)
+
+    def test_creation_or_readback_missing_actor_never_claims_verified_or_creates_second(self):
+        for phase in ("creation", "readback"):
+            with self.subTest(phase=phase):
+                api = GitHub()
+                request = api.request
+
+                def incomplete(method, path, body=None):
+                    result = request(method, path, body)
+                    if (phase == "creation" and method == "POST") or (phase == "readback" and path.endswith("/rulesets/7")):
+                        result["bypass_actors"].pop()
+                    return result
+
+                with patch.object(M, "api", side_effect=incomplete), contextlib.redirect_stdout(io.StringIO()) as output:
+                    with self.assertRaises(SystemExit):
+                        M.main(["--include-release-tags", "--apply"])
+                self.assertEqual([c[0] for c in api.calls if c[0] != "GET"], ["POST"])
+                self.assertNotIn("Verified", output.getvalue())
 
     def test_readback_difference_stops_before_creating_second_rule(self):
         api = GitHub()
@@ -293,6 +327,7 @@ class MainRuleset(unittest.TestCase):
                 M.api("GET", "/repos/" + M.REPOSITORY)
         run.assert_called_once()
         self.assertNotIn("secret-token-value", str(error.exception))
+        self.assertIn("GET repository metadata (HTTP 403)", str(error.exception))
 
     def test_existing_gh_auth_is_used_without_requesting_token_variables(self):
         result = subprocess.CompletedProcess([], 0, b'{"ok": true}', b"")
@@ -324,11 +359,11 @@ class MainRuleset(unittest.TestCase):
                 self.assertNotIn("private-details", str(error.exception))
 
     def test_invalid_list_response_is_a_safe_refusal(self):
-        for response in ({}, {"installations": [None]}, {"installations": {}}):
+        for response in ({}, [None], {"rulesets": {}}):
             with self.subTest(response=response):
                 with patch.object(M, "api", return_value=response):
                     with self.assertRaisesRegex(SystemExit, "Unsupported GitHub list response"):
-                        M.pages("/user/installations", "installations")
+                        M.pages("/repos/" + M.REPOSITORY + "/rulesets")
 
 
 if __name__ == "__main__":

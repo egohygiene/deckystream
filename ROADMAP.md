@@ -2,6 +2,11 @@
 
 Current professional v1 journey under [#1](https://github.com/egohygiene/deckystream/issues/1):
 
+#42/#43 are merged. The owner-run main/tag protection helper is receiving a
+bounded OAuth compatibility repair: ordinary gh admin authentication must not
+depend on App-user installation APIs. Actual live protection readback remains
+an explicit #1 operation, separate from preparing or merging that repair.
+
 1. **#34 maintenance/protections, then #32 branding/licensing:** separate draft
    PRs with concrete defaults and alternatives for owner review. Live protection
    application and artwork rights/adoption approval remain distinct actions.

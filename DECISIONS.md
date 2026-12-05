@@ -1,5 +1,17 @@
 # Decision records
 
+## Ordinary administrator authentication for protection — repair, 2026-12-05
+
+Use public app slug/ID checks plus GitHub ruleset actor validation, not
+`/user/installations`, for the owner-run helper. The reported normal gh OAuth
+login has repository admin access but cannot use App-user installation APIs.
+Do not require an App token or organization administration scope to compensate.
+Keep the owner-selected administrator/Codex/Dependabot bypass set and explicit
+extra-app selection unchanged. Server acceptance and exact readback prove the
+saved policy; they do not prove an app's selected-repository installation or
+grant write access. Existing differing rules, partial/mismatched responses and
+uncertain writes still refuse without replacement, actor removal or retry.
+
 ## Installer presentation integration — proposal, 2026-12-04
 
 Keep the existing installer and release reader as the operation/trust boundary;
