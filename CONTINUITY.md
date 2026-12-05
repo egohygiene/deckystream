@@ -1,5 +1,22 @@
 # Current work
 
+## Owner-requested open-PR integration — 2026-12-05
+
+#45 is merged at `72d83b7c31811fb36cbb9d4297ebd51c9ba2bc13`; #41 at
+`125f12025207cfc3c0867dbec08bb07731f7560d`. The owner successfully applied the
+repaired helper: main rule28830662 and release-tag rule28830663 are active,
+with the exact administrator/Codex/Dependabot bypass set, independently read
+back through the API. Main reports protected. This supersedes pending settings
+statements below; live enforcement is separate from saving or merging source.
+
+#35 is integrated on that current main. Both UI4 and UI5 pass typecheck,162
+frontend tests and build; their emitted plugin index.js files are byte-identical
+at SHA2560eec21a197cc48c46c7ceeda982f10e8949f6b8892e68b837cd24cd306a74f00.
+The development pin does not bundle upstream UI5 or replace the host DFL. The
+new head still needs actual hosted/CodeQL evidence. Keep device/host support
+under #19. Regenerate/review and merge #44's nonpublishing changelog proposal
+last; no release, tag, deployment or fabricated device/rights approval follows.
+
 ## Protection helper OAuth repair — 2026-12-05
 
 #42 and #43 are merged, through main
