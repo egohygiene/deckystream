@@ -25,6 +25,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
+      - name: Check the canonical candidate version
+        run: python scripts/release-version.py check --format env >> "$GITHUB_ENV"
       - name: Install pinned development dependencies
         run: |
           npm install --global npm@11.9.0 --ignore-scripts
@@ -61,17 +63,17 @@ jobs:
         run: |
           qualification_tmp="${DECKYSTREAM_ACT_TEMP:-$RUNNER_TEMP}"
           primary_output="$qualification_tmp/deckystream-primary-$(python -c 'import uuid; print(uuid.uuid4().hex)')"
-          python scripts/qualify-decky-build.py --revision "$GITHUB_SHA" --version 0.1.0-deck.9 --output "$primary_output"
+          python scripts/qualify-decky-build.py --revision "$GITHUB_SHA" --version "$DECKYSTREAM_VERSION" --output "$primary_output"
           printf 'DECKYSTREAM_PRIMARY_EVIDENCE=%s\n' "$primary_output" >> "$GITHUB_ENV"
           printf 'DECKYSTREAM_PRIMARY_ZIP=%s\n' "$primary_output/second/deckystream-decky.zip" >> "$GITHUB_ENV"
       - name: Package compatibility archive and updater twice
         run: |
-          python scripts/package-deck.py --version 0.1.0-deck.9
-          python scripts/package-updater.py dist/deckystream-deck_0.1.0-deck.9_linux_amd64.tar.gz
+          python scripts/package-deck.py --version "$DECKYSTREAM_VERSION"
+          python scripts/package-updater.py "$DECKYSTREAM_RUNTIME"
           cp dist/SHA256SUMS /tmp/first-runtime-sums
           cp dist/UPDATER-SHA256SUMS /tmp/first-updater-sums
-          python scripts/package-deck.py --version 0.1.0-deck.9
-          python scripts/package-updater.py dist/deckystream-deck_0.1.0-deck.9_linux_amd64.tar.gz
+          python scripts/package-deck.py --version "$DECKYSTREAM_VERSION"
+          python scripts/package-updater.py "$DECKYSTREAM_RUNTIME"
           diff -u /tmp/first-runtime-sums dist/SHA256SUMS
           diff -u /tmp/first-updater-sums dist/UPDATER-SHA256SUMS
           # Compatibility must match the independently executed primary path.
@@ -99,13 +101,13 @@ jobs:
           printf 'DECKYSTREAM_BOOTSTRAP_EVIDENCE=%s\n' "$bootstrap_output" >> "$GITHUB_ENV"
           # These stdlib-only preparation steps run as the checkout owner under
           # ACT as well. Production path/root/session checks stay unchanged.
-          python scripts/run-user-tests.py --output-root "$bootstrap_output" -- scripts/package-bootstrap.py --version 0.1.0-deck.9 --output "$bootstrap_output/first"
-          python scripts/run-user-tests.py --output-root "$bootstrap_output" -- scripts/package-bootstrap.py --version 0.1.0-deck.9 --output "$bootstrap_output/second"
+          python scripts/run-user-tests.py --output-root "$bootstrap_output" -- scripts/package-bootstrap.py --version "$DECKYSTREAM_VERSION" --output "$bootstrap_output/first"
+          python scripts/run-user-tests.py --output-root "$bootstrap_output" -- scripts/package-bootstrap.py --version "$DECKYSTREAM_VERSION" --output "$bootstrap_output/second"
           cmp "$bootstrap_output/first/deckystream-install.pyz" "$bootstrap_output/second/deckystream-install.pyz"
           cmp "$bootstrap_output/first/BOOTSTRAP-SHA256SUMS" "$bootstrap_output/second/BOOTSTRAP-SHA256SUMS"
           primary_dir=$(dirname "$DECKYSTREAM_PRIMARY_ZIP")
-          python scripts/run-user-tests.py --output-root "$bootstrap_output" -- scripts/prepare-installer-release.py --runtime "$PWD/dist/deckystream-deck_0.1.0-deck.9_linux_amd64.tar.gz" --primary "$primary_dir" --bootstrap "$bootstrap_output/first/deckystream-install.pyz" --revision "$GITHUB_SHA" --audit "$PWD/dist/supply-chain" --output "$bootstrap_output/delivery-first"
-          python scripts/run-user-tests.py --output-root "$bootstrap_output" -- scripts/prepare-installer-release.py --runtime "$PWD/dist/deckystream-deck_0.1.0-deck.9_linux_amd64.tar.gz" --primary "$primary_dir" --bootstrap "$bootstrap_output/second/deckystream-install.pyz" --revision "$GITHUB_SHA" --audit "$PWD/dist/supply-chain" --output "$bootstrap_output/delivery-second"
+          python scripts/run-user-tests.py --output-root "$bootstrap_output" -- scripts/prepare-installer-release.py --runtime "$PWD/$DECKYSTREAM_RUNTIME" --primary "$primary_dir" --bootstrap "$bootstrap_output/first/deckystream-install.pyz" --revision "$GITHUB_SHA" --audit "$PWD/dist/supply-chain" --output "$bootstrap_output/delivery-first"
+          python scripts/run-user-tests.py --output-root "$bootstrap_output" -- scripts/prepare-installer-release.py --runtime "$PWD/$DECKYSTREAM_RUNTIME" --primary "$primary_dir" --bootstrap "$bootstrap_output/second/deckystream-install.pyz" --revision "$GITHUB_SHA" --audit "$PWD/dist/supply-chain" --output "$bootstrap_output/delivery-second"
           cmp "$bootstrap_output/delivery-first/installer-manifest.json" "$bootstrap_output/delivery-second/installer-manifest.json"
           cmp "$bootstrap_output/delivery-first/INSTALLER-SHA256SUMS" "$bootstrap_output/delivery-second/INSTALLER-SHA256SUMS"
           python scripts/run-user-tests.py --output-root "$bootstrap_output" -- steamdeck/tests/packaged-bootstrap.py "$bootstrap_output/second/deckystream-install.pyz" --delivery "$bootstrap_output/delivery-second" --revision "$GITHUB_SHA" --output "$bootstrap_output/qualification"
@@ -117,15 +119,15 @@ jobs:
           browser_output="${DECKYSTREAM_ACT_TEMP:-$RUNNER_TEMP}/deckystream-browser-evidence"
           printf 'DECKYSTREAM_BROWSER_EVIDENCE=%s\n' "$browser_output" >> "$GITHUB_ENV"
           browser=$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')
-          python scripts/run-user-tests.py --output-root "$browser_output" -- steamdeck/tests/browser-setup.py dist/deckystream-deck_0.1.0-deck.9_linux_amd64.tar.gz --browser "$browser" --screenshots "$browser_output/setup"
+          python scripts/run-user-tests.py --output-root "$browser_output" -- steamdeck/tests/browser-setup.py "$DECKYSTREAM_RUNTIME" --browser "$browser" --screenshots "$browser_output/setup"
           python scripts/run-user-tests.py --output-root "$browser_output" -- steamdeck/tests/browser-panel.py "$DECKYSTREAM_PRIMARY_ZIP" --browser "$browser" --screenshots "$browser_output/panel"
           python scripts/run-user-tests.py --output-root "$browser_output" -- steamdeck/tests/browser-dependency-setup.py "$DECKYSTREAM_PRIMARY_ZIP" --browser "$browser" --output "$browser_output/dependency-setup"
           python scripts/run-user-tests.py --output-root "$browser_output" -- steamdeck/tests/browser-native-configuration.py "$DECKYSTREAM_PRIMARY_ZIP" --browser "$browser" --output "$browser_output/native-configuration"
           python scripts/run-user-tests.py --output-root "$browser_output" -- steamdeck/tests/packaged-settings-boundary.py "$DECKYSTREAM_PRIMARY_ZIP" --revision "$GITHUB_SHA" --output "$browser_output/settings-boundary"
           python scripts/run-user-tests.py --output-root "$browser_output" -- steamdeck/tests/browser-m3-panel.py "$DECKYSTREAM_PRIMARY_ZIP" --browser "$browser" --screenshots "$browser_output/m3-panel"
-          python scripts/run-user-tests.py --output-root "$browser_output" -- steamdeck/tests/browser-m3-setup.py dist/deckystream-deck_0.1.0-deck.9_linux_amd64.tar.gz --browser "$browser" --screenshots "$browser_output/m3-setup"
+          python scripts/run-user-tests.py --output-root "$browser_output" -- steamdeck/tests/browser-m3-setup.py "$DECKYSTREAM_RUNTIME" --browser "$browser" --screenshots "$browser_output/m3-setup"
           python scripts/run-user-tests.py --output-root "$browser_output" -- steamdeck/tests/browser-mixer-panel.py "$DECKYSTREAM_PRIMARY_ZIP" --browser "$browser" --screenshots "$browser_output/mixer-panel"
-          python scripts/run-user-tests.py --output-root "$browser_output" -- steamdeck/tests/browser-mixer-setup.py dist/deckystream-deck_0.1.0-deck.9_linux_amd64.tar.gz --browser "$browser" --screenshots "$browser_output/mixer-setup"
+          python scripts/run-user-tests.py --output-root "$browser_output" -- steamdeck/tests/browser-mixer-setup.py "$DECKYSTREAM_RUNTIME" --browser "$browser" --screenshots "$browser_output/mixer-setup"
           python scripts/run-user-tests.py --output-root "$browser_output" -- steamdeck/tests/browser-support.py --browser "$browser" --screenshots "$browser_output/support"
           python scripts/run-user-tests.py --output-root "$browser_output" -- site/tests/browser.py --browser "$browser" --site-dir "$browser_output/site-html" --output "$browser_output/site"
       - name: Native audio and app-filtered capture checks

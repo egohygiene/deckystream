@@ -17,6 +17,7 @@ import subprocess
 import sys
 import tempfile
 
+from release_version import check as check_version, require_version
 from decky_package import (BUILDER_ALIAS, BUILDER_IMAGE, CLI_SHA256, CLI_VERSION,
                            TOOLS, json_bytes, plugin_files, read_zip, stage_cli, zip_payload)
 
@@ -112,7 +113,7 @@ def verify_cli(cli, files, work):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", default="0.1.0-deck.9")
+    parser.add_argument("--version", help="Assert the checked-out VERSION; defaults to that version")
     parser.add_argument("--revision")
     parser.add_argument("--output", type=Path, required=True, help="New absolute output directory; existing paths are preserved")
     parser.add_argument("--allow-dirty", action="store_true", help="Unqualified local development build only")
@@ -120,6 +121,8 @@ def main():
     args = parser.parse_args()
     if os.getuid() != REPO.stat().st_uid or os.getuid() == 0:
         raise ValueError("Run the primary package build as the non-root checkout owner (including inside act)")
+    args.version = require_version(args.version)
+    check_version()
     if not args.version or any(c not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-" for c in args.version):
         raise ValueError("Invalid version")
     revision = command("git", "rev-parse", "HEAD")

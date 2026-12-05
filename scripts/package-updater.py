@@ -16,9 +16,11 @@ EXECUTABLES = {"decky-install", "Update deckystream.desktop", "Update deckystrea
 
 
 def main():
+    from release_version import check as check_version, require_version
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path, help="Runtime archive built by package-deck.py from this clean revision")
     args = parser.parse_args()
+    check_version()
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
     if subprocess.check_output(["git", "status", "--porcelain"], cwd=REPO, text=True).strip():
         raise SystemExit("Commit source before packaging the updater")
@@ -33,6 +35,10 @@ def main():
         root = roots.pop()
         manifest = json.load(runtime.extractfile(root + "/manifest.json"))
         version = manifest.get("version", "")
+        try:
+            require_version(version)
+        except ValueError as error:
+            raise SystemExit(str(error)) from None
         if not re.fullmatch(r"[0-9][A-Za-z0-9.-]{0,79}", version) or root != "deckystream-" + version:
             raise SystemExit("Invalid runtime version")
         if manifest.get("revision") != revision or manifest.get("dirty") is not False or manifest.get("platform") != "linux/amd64" or manifest.get("updater_version") != version:

@@ -7,8 +7,10 @@ Historical issue references below retain their original `szmyty/obsgod`
 meaning; use [the carry-forward mapping](docs/history/fresh-repository-issue-mapping.json).
 The current campaign is professional v1 preparation #27–#34, plus the retained
 installer/delivery/qualification criteria in #17–#19 under #1. The owner asked
-for **#34 maintenance/protections and #32 branding/licensing first**, each in a
-separate draft PR for review. Choose concrete defaults and explain alternatives;
+for **#34 maintenance/protections and #32 branding/licensing first**, then
+requested merging/closing those bounded preparation scopes and starting **#27
+release/version automation and #28 installer presentation**, as separate drafts.
+Their actual rights/publication/device facts stay under #1/#18/#19. Choose concrete defaults and explain alternatives;
 do not merge, apply live settings or publish merely because a draft is ready.
 Reuse the existing installer and release reader. Device acceptance and
 publication remain separate evidence. Production dependency repair #24 is

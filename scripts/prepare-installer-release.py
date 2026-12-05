@@ -387,9 +387,10 @@ PY
     return template.encode()
 
 
-def prepare(runtime, primary, bootstrap, revision, output, audit=None):
+def prepare(runtime, primary, bootstrap, revision, output, audit=None, *, expected_version=None):
     epoch = current_source(revision)
     version, payload, assets = inspect_runtime(runtime, revision)
+    require(expected_version is None or version == expected_version, "Runtime version differs from selected source VERSION")
     assets["build-receipt.json"] = inspect_primary(primary, version, revision, assets["deckystream-decky.zip"])
     assets["deckystream-install.pyz"] = inspect_bootstrap(bootstrap, version, revision, epoch)
     assets["INSTALL-COMMAND.txt"] = install_command(version, revision,
@@ -441,6 +442,7 @@ def prepare(runtime, primary, bootstrap, revision, output, audit=None):
 
 
 def main():
+    from release_version import check as check_version, read_version
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runtime", type=Path, required=True, help="Matching complete runtime TAR and its original sidecars")
     parser.add_argument("--primary", type=Path, required=True, help="Matching primary build directory with ZIP/receipt/SHA256SUMS")
@@ -450,7 +452,9 @@ def main():
     parser.add_argument("--audit", type=Path, help="Optional passed release audit/SPDX/unsigned provenance directory")
     args = parser.parse_args()
     try:
-        result = prepare(args.runtime, args.primary, args.bootstrap, args.revision, args.output, args.audit)
+        check_version()
+        result = prepare(args.runtime, args.primary, args.bootstrap, args.revision, args.output, args.audit,
+                         expected_version=read_version())
         print(json.dumps({"state": "prepared-unpublished", "revision": result["revision"],
             "version": result["version"], "artifacts": len(result["artifacts"]),
             "output": str(args.output), "publication": "not performed"}, sort_keys=True))

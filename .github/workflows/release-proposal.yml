@@ -1,0 +1,43 @@
+name: Release proposal
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Optional explicit next version; RC -> stable is always a reviewed choice'
+        required: false
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: release-proposal
+  cancel-in-progress: false
+jobs:
+  propose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Configure the existing workflow actor for generated commits
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+      - name: Prepare/update a draft version and changelog PR, never a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROPOSED_VERSION: ${{ inputs.version }}
+        run: |
+          arguments=(--apply)
+          if [[ -n "$PROPOSED_VERSION" ]]; then arguments+=(--version "$PROPOSED_VERSION"); fi
+          python3 scripts/release_proposal.py "${arguments[@]}"

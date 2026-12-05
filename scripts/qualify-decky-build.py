@@ -22,6 +22,8 @@ import time
 # in the shared checkout before the fixed owner re-execution.
 sys.dont_write_bytecode = True
 
+from release_version import check as check_version, require_version
+
 from decky_package import (BUILDER_IMAGE, CLI_SHA256, CLI_VERSION, SHARED_FILES,
                            TOOLS, json_bytes, safe_read)
 
@@ -268,12 +270,14 @@ def qualify(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--revision", required=True)
-    parser.add_argument("--version", default="0.1.0-deck.9")
+    parser.add_argument("--version", help="Assert the checked-out VERSION; defaults to that version")
     parser.add_argument("--output", type=Path, required=True, help="New absolute directory under an existing protected checkout-owner parent")
     parser.add_argument("--verify-cli", type=Path, help="Optional pinned official CLI, never downloaded by this helper")
     args = parser.parse_args()
     try:
         require(re.fullmatch(r"[0-9a-f]{40}", args.revision), "Use a full lowercase source revision")
+        args.version = require_version(args.version)
+        check_version()
         return qualify(args)
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"Primary qualification refused: {error}\n")

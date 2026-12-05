@@ -9,6 +9,7 @@ import argparse
 from datetime import datetime, timezone
 import gzip
 import hashlib
+import importlib.util
 import io
 import json
 import os
@@ -24,6 +25,9 @@ import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
+_VERSION_SPEC = importlib.util.spec_from_file_location("generic_release_versions", ROOT / "scripts/release_version.py")
+VERSIONS = importlib.util.module_from_spec(_VERSION_SPEC)
+_VERSION_SPEC.loader.exec_module(VERSIONS)
 MODULE = "github.com/egohygiene/deckystream"
 GO = "go1.27.4"
 MAX_FILE = 64 * 1024 * 1024
@@ -327,13 +331,27 @@ def sidecars(record, version, identity):
     return {record["name"] + ".spdx.json": canonical(sbom), record["name"] + ".provenance.unsigned.json": canonical(provenance)}
 
 
-def audit(directory, revision):
+def artifact_version(version, revision, candidate=False):
+    """Keep historical snapshots strict; canonical candidates need exact source VERSION."""
+    if candidate:
+        raw = git_file(revision, "VERSION").decode("ascii")
+        expected = raw.removesuffix("\n")
+        require(raw in (expected, expected + "\n") and expected == expected.strip(), "Invalid source VERSION")
+        VERSIONS.validate_version(expected)
+        require(version == expected, "Candidate artifact version differs from selected source VERSION")
+        return VERSIONS.describe(version)
+    require(isinstance(version, str) and bool(re.fullmatch(r"0\.0\.0-dev\.g[0-9a-f]{7,40}", version))
+            and revision.startswith(version.split(".g", 1)[1]), "Revision-bound snapshot version required")
+    return VERSIONS.describe(version)
+
+
+def audit(directory, revision, *, candidate=False):
     identity = source(revision)
     require(not directory.is_symlink() and directory.is_dir(), "Artifact directory must be a real directory")
     metadata = json.loads((directory / "metadata.json").read_bytes())
     require(metadata.get("commit") == revision and metadata.get("project_name") == "deckystream", "Snapshot metadata source/project mismatch")
     version = metadata.get("version", "")
-    require(bool(re.fullmatch(r"0\.0\.0-dev\.g[0-9a-f]{7,40}", version)) and revision.startswith(version.split(".g", 1)[1]), "Revision-bound snapshot version required")
+    selected_version = artifact_version(version, revision, candidate)
     expected = {target_name(version, target): target for target in TARGETS}
     actual = {p.name for p in directory.iterdir() if p.name.endswith((".tar.gz", ".zip"))}
     require(actual == set(expected), "Exactly the reviewed20 generic snapshot archives required")
@@ -352,7 +370,9 @@ def audit(directory, revision):
         record = audit_archive(name, data, target, version, identity, prepared)
         documents.update(sidecars(record, version, identity))
         records.append(record)
-    summary = {"schema_version": 1, "source": identity, "version": version, "archive_count": len(records), "archives": records,
+    summary = {"schema_version": 1, "source": identity, **selected_version,
+               "artifact_mode": "canonical-candidate" if candidate else "revision-snapshot",
+               "archive_count": len(records), "archives": records,
                "integrity": "passed", "native_execution": "unrun-by-audit", "publication": "not-authorized-by-audit",
                "limits": ["Go-only tar/zip snapshot archives; nfpm packages are outside this audit.", "Native Windows/macOS/BSD/Linux-arm runtime and OBS integration remain unrun.", "Unsigned self-reported inventories are not authenticated publisher attestations.", "Release, deployment and stable support claims require their existing owner/qualification gates."]}
     documents["SUMMARY.json"] = canonical(summary)
@@ -406,6 +426,7 @@ def main():
     prepare.add_argument("--output", type=Path, default=ROOT / ".local-ci/generic-release")
     check = sub.add_parser("audit")
     check.add_argument("--revision", required=True)
+    check.add_argument("--candidate", action="store_true", help="Require the exact canonical version from selected source VERSION")
     check.add_argument("--artifacts", type=Path, default=ROOT / "dist/snapshot")
     check.add_argument("--output", type=Path, required=True)
     run = sub.add_parser("smoke")
@@ -419,7 +440,7 @@ def main():
             write_documents(args.output, prepare_documents(identity), identity["epoch"])
             print("Prepared pinned generic Go notices")
         elif args.action == "audit":
-            documents, summary = audit(args.artifacts, args.revision)
+            documents, summary = audit(args.artifacts, args.revision, candidate=args.candidate)
             write_documents(args.output, documents)
             print(json.dumps({"archives": summary["archive_count"], "revision": args.revision, "integrity": "passed", "publication": "not-authorized"}))
         else:

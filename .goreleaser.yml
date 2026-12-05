@@ -129,7 +129,7 @@ nfpms:
 checksum:
   name_template: "checksums.txt"
 snapshot:
-  version_template: "0.0.0-dev.g{{ .ShortCommit }}"
+  version_template: '{{ if .Env.DECKYSTREAM_BUILD_VERSION }}{{ .Env.DECKYSTREAM_BUILD_VERSION }}{{ else }}0.0.0-dev.g{{ .ShortCommit }}{{ end }}'
 changelog:
   sort: asc
   filters:
