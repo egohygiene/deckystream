@@ -1,5 +1,15 @@
 # Decision records
 
+## UI development dependency integration — 2026-12-05
+
+The owner requested merging all open PRs. Accept @decky/ui5's development pin
+after current-source typecheck/tests and a byte-identical emitted plugin build
+against UI4. Rollup externalizes the UI to host DFL, so this does not ship the
+upstream v5 discovery implementation or claim a new supported host floor. This
+evidence supersedes the earlier recommendation to leave the pin PR open until
+device testing; actual host/controller acceptance remains #19. Integrate source
+and require fresh security/functional checks before merging the RC notes last.
+
 ## Ordinary administrator authentication for protection — repair, 2026-12-05
 
 Use public app slug/ID checks plus GitHub ruleset actor validation, not
