@@ -7,6 +7,9 @@ creates only missing named rules; identical rules are no-ops and differing
 existing rules are never replaced. --app selects one exact installed GitHub App
 slug. Future bots are not automatically trusted. Bypass does not grant write
 permissions, and workflow GITHUB_TOKENs do not inherit another app's bypass.
+Public app identities are checked without App-user installation APIs. GitHub
+validates bypass eligibility when saving; readback verifies the exact policy,
+not the app's installation selection or repository write access.
 """
 import argparse
 import json
@@ -19,6 +22,21 @@ NAME = "deckystream-main-owner-and-bots"
 TAG_NAME = "deckystream-release-tags-owner-and-bots"
 DEFAULT_APPS = ("chatgpt-codex-connector", "dependabot")
 DEFAULT_APP_IDS = {"chatgpt-codex-connector": 1144995, "dependabot": 29110}
+
+
+def error_context(method, path, diagnostic):
+    """Expose a fixed endpoint category/status, never raw GitHub diagnostics."""
+    if path.startswith("/apps/"):
+        category = "GitHub App identity"
+    elif path.startswith("/repos/" + REPOSITORY + "/rulesets"):
+        category = "repository rulesets"
+    elif path == "/repos/" + REPOSITORY:
+        category = "repository metadata"
+    else:
+        category = "GitHub API"
+    match = re.search(r"\bHTTP\s+([1-5][0-9]{2})\b", diagnostic)
+    status = " (HTTP " + match[1] + ")" if match else ""
+    return method + " " + category + status
 
 
 def api(method, path, body=None):
@@ -35,12 +53,13 @@ def api(method, path, body=None):
             raise SystemExit("GitHub creation outcome is unknown. Inspect repository rules before retrying; no automatic retry, replacement or deletion.") from None
         raise SystemExit("GitHub read could not finish. Inspect current rules before retrying an apply; no automatic retry.") from None
     if result.returncode:
-        if method != "GET":
-            raise SystemExit("GitHub refused creation or its outcome is unknown. Inspect repository rules and administrator permissions before retrying; no automatic replacement or deletion.")
         diagnostic = result.stderr.decode(errors="replace")
+        context = error_context(method, path, diagnostic)
+        if method != "GET":
+            raise SystemExit("GitHub refused creation or its outcome is unknown for " + context + ". Inspect repository rules and administrator permissions before retrying; no automatic replacement or deletion.")
         if re.search(r"\b(?:401|403)\b|authentication|not logged", diagnostic, re.IGNORECASE):
-            raise SystemExit("GitHub authentication or permission check failed. Use your ordinary administrator gh login with repository Administration read/write access; inspect current rules before retrying an apply.")
-        raise SystemExit("GitHub refused a read. Check repository access with your ordinary gh login; inspect current rules before retrying an apply.")
+            raise SystemExit("GitHub authentication or permission check failed for " + context + ". Use your ordinary administrator gh login with repository Administration read/write access; inspect current rules before retrying an apply.")
+        raise SystemExit("GitHub refused a read for " + context + ". Check repository access with your ordinary gh login; inspect current rules before retrying an apply.")
     try:
         return json.loads(result.stdout)
     except (ValueError, UnicodeError):
@@ -120,7 +139,6 @@ def main(argv=None):
     # existing credential acts as this user OR as its named installed app.
     actors = [{"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always"}]
     apps = list(dict.fromkeys((*DEFAULT_APPS, *args.app)))
-    installations = pages("/user/installations", "installations")
     for slug in apps:
         if not slug or any(c not in "abcdefghijklmnopqrstuvwxyz0123456789-" for c in slug):
             raise SystemExit("Use an exact lowercase GitHub App slug; no rules changed.")
@@ -129,26 +147,10 @@ def main(argv=None):
                 or type(app.get("id")) is not int or app["id"] <= 0
                 or (slug in DEFAULT_APP_IDS and app["id"] != DEFAULT_APP_IDS[slug])):
             raise SystemExit("App identity could not be verified; no rules changed.")
-        # Dependabot is built in, so it need not appear as a user installation.
-        if slug != "dependabot":
-            available = False
-            for installation in installations:
-                if (installation.get("app_id") != app["id"]
-                        or not isinstance(installation.get("account"), dict)
-                        or installation["account"].get("login") != "egohygiene"):
-                    continue
-                if installation.get("repository_selection") == "all":
-                    available = True
-                    break
-                if (installation.get("repository_selection") != "selected"
-                        or type(installation.get("id")) is not int or installation["id"] <= 0):
-                    raise SystemExit("Installed app repository selection could not be verified; no rules changed.")
-                repos = pages("/user/installations/" + str(installation["id"]) + "/repositories", "repositories")
-                if any(r.get("id") == REPOSITORY_ID for r in repos):
-                    available = True
-                    break
-            if not available:
-                raise SystemExit("Requested app is not visible as installed for this repository; no rules changed.")
+        # /user/installations requires GitHub App-user authentication, so it is
+        # not a precondition for an ordinary administrator gh OAuth login.
+        # GitHub validates eligible bypass actors on creation. Exact readback
+        # proves only the accepted policy, never an app's actual repo access.
         actors.append({"actor_id": app["id"], "actor_type": "Integration", "bypass_mode": "always"})
     payloads = [("main", desired(actors))]
     if args.include_release_tags:
@@ -175,6 +177,7 @@ def main(argv=None):
         missing.append((label, payload))
     for _, payload in missing:
         print(json.dumps(payload, indent=2))
+    print("App identities verified. GitHub checks bypass eligibility when saving; this does not verify app installation selection or grant repository write access.")
     if not args.apply:
         print("Read-only preview. Add --apply to create missing selected rules.")
         return
