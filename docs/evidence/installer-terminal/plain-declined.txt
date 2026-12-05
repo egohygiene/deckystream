@@ -1,0 +1,17 @@
+fixture preview; no installation or broadcast was performed
+
+   .----.
+  /  ~  \   deckystream
+  \  ~  /   your game. your stream.
+   '----'
+
+  version 1.0.0-rc.1 | preview | source aaaaaaaaaaaa
+  [1/7] Local package verification
+  [ok] Local package verification - completed
+  [2/7] Decky Loader connection
+  [ready] Decky Loader connection - already ready
+  [3/7] OBS dependency setup
+  [declined] OBS dependency setup - not approved
+
+  [declined] Dependency setup was not approved. Rerun from a Desktop Mode terminal or use Decky's Setup controls when ready.
+  1.0.0-rc.1 | preview | source aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa

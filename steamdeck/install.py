@@ -38,6 +38,47 @@ ROOT = Path(__file__).resolve().parent
 RECOVERY_POLICY_VERSION = 1
 
 
+class DependencyDeclined(RuntimeError):
+    pass
+
+
+class SetupLaunchError(RuntimeError):
+    pass
+
+
+def _notice(*values, **options):
+    """Human progress output cannot replace an already applied engine result."""
+    try:
+        options.setdefault("flush", True)
+        print(*values, **options)
+    except (OSError, ValueError):
+        pass
+
+
+def _present(presentation, action, *arguments):
+    if presentation is not None:
+        try:
+            getattr(presentation, action)(*arguments)
+        except Exception:
+            # Nonessential presentation cannot enter the activation rollback
+            # path or replace a real engine/consent/recovery result.
+            pass
+
+
+def _attach_progress(presentation, home):
+    if presentation is None:
+        return
+    try:
+        parent = xdg_root("XDG_CACHE_HOME", home) / "deckystream-installer"
+        owned_directory(parent, home)
+        if parent.stat().st_mode & 0o077:
+            raise OSError("Progress cache is not private")
+        attempt = Path(tempfile.mkdtemp(prefix="attempt-", dir=parent))
+        _present(presentation, "attach_log", attempt)
+    except (OSError, RuntimeError, ValueError):
+        _present(presentation, "explain", "reporting-unavailable")
+
+
 def app_directories(home, environ=None):
     try:
         return _paths.app_directories(home, environ)
@@ -82,7 +123,7 @@ def verify_payload():
     # Historical archives remain repairable. New native-capture archives must
     # contain the complete unified payload and both binary and preferred source;
     # accepting a single arbitrary extra file would weaken the exact schema.
-    if set(manifest["files"]) not in (required, required | unified, required | unified | capture, required | unified | capture | product):
+    if set(manifest["files"]) not in (required, required | unified, required | unified | capture, required | unified | capture | product, required | unified | capture | product | {"installer_ui.py"}):
         raise RuntimeError("Unexpected package manifest")
     return manifest
 
@@ -409,7 +450,7 @@ def approve_dependency_setup(consent=None):
         return False
 
 
-async def run_dependency_setup(policy, bridge, home, *, dependency_consent=None):
+async def run_dependency_setup(policy, bridge, home, *, dependency_consent=None, presentation=None):
     """Join the native leased transaction while the caller holds install.lock."""
     jobs = _paths.decky_locations(home)["data"] / "jobs"
     state = xdg_root("XDG_STATE_HOME", home) / _paths.app_namespace(home)
@@ -429,11 +470,14 @@ async def run_dependency_setup(policy, bridge, home, *, dependency_consent=None)
         if observed["state"] in {"running", "cancelling"}:
             raise RuntimeError("Native dependency setup is already running. Wait or cancel it in Decky before retrying recovery; no second transaction was started.")
         if observed["ready"]:
+            _present(presentation, "result", "dependencies", "already-ready")
             return observed
         if not observed["can_install"]:
+            _present(presentation, "result", "dependencies", "unavailable")
             raise RuntimeError(observed["message"])
         if not approve_dependency_setup(dependency_consent):
-            raise RuntimeError("Dependency installation was not approved. No Flatpak dependencies were changed. Rerun this installer from a Desktop Mode terminal to approve setup, or use the Decky panel's Setup controls; your existing installation and settings are preserved.")
+            _present(presentation, "result", "dependencies", "declined")
+            raise DependencyDeclined("Dependency installation was not approved. No Flatpak dependencies were changed. Rerun this installer from a Desktop Mode terminal to approve setup, or use the Decky panel's Setup controls; your existing installation and settings are preserved.")
         # Consent does not authorize stale state: the native worker reacquires
         # its setup/control leases and repeats output/ref checks before writes.
         observed = await job.start(consent=True)
@@ -457,6 +501,7 @@ async def run_dependency_setup(policy, bridge, home, *, dependency_consent=None)
         operation = observed.get("operation") or {}
         if not observed["ready"] or operation.get("state") != "ready":
             raise RuntimeError(policy.MESSAGES.get(operation.get("error_code"), observed["message"]))
+        _present(presentation, "result", "dependencies", "completed")
         return observed
     finally:
         # Explicit interruption terminates only this transaction's owned group;
@@ -464,7 +509,7 @@ async def run_dependency_setup(policy, bridge, home, *, dependency_consent=None)
         await job.close()
 
 
-def ensure_dependencies(bridge=None, manifest=None, home=None, *, dependency_consent=None):
+def ensure_dependencies(bridge=None, manifest=None, home=None, *, dependency_consent=None, presentation=None):
     if bridge is None and manifest is None and home is None:
         # The retained Desktop browser calls this helper directly. It receives
         # the same package verification and installer/control leases, rather
@@ -475,10 +520,11 @@ def ensure_dependencies(bridge=None, manifest=None, home=None, *, dependency_con
         base, _ = app_directories(home)
         owned_directory(base, home)
         with installation_lock(base):
-            return ensure_dependencies(bridge, manifest, home, dependency_consent=dependency_consent)
+            return ensure_dependencies(bridge, manifest, home, dependency_consent=dependency_consent, presentation=presentation)
     with dependency_policy(manifest) as policy:
-        result = asyncio.run(run_dependency_setup(policy, bridge, home, dependency_consent=dependency_consent))
-    print(result["message"], flush=True)
+        result = asyncio.run(run_dependency_setup(policy, bridge, home, dependency_consent=dependency_consent, presentation=presentation))
+    if presentation is None:
+        _notice(result["message"], flush=True)
 
 
 def recover_previous_plugin(decky, previous, original_plugin_version, candidate_version, home, bridge=None):
@@ -547,27 +593,50 @@ def offer_decky_guide(url):
     return False
 
 
-def install(launch=True, with_decky=True, recovery_plugin_version=None, expected_plugin_version=None, *, dependency_consent=None):
+def install(launch=True, with_decky=True, recovery_plugin_version=None, expected_plugin_version=None, *, dependency_consent=None, presentation=None):
     if platform.system() != "Linux" or platform.machine() not in {"x86_64", "amd64"}:
         raise RuntimeError("This preview package requires Linux x86_64 (Steam Deck)")
     if os.getuid() == 0:
         raise RuntimeError("Run this installer as your normal Deck user, without sudo")
     os.umask(0o077)
+    _present(presentation, "start", "package")
     manifest = verify_payload()
+    _present(presentation, "result", "package")
+    if presentation is not None:
+        revision = manifest.get("revision")
+        if not isinstance(revision, str) or not re.fullmatch(r"[a-f0-9]{40}", revision):
+            revision = None
+        channel = "unknown"
+        if _releases is not None:
+            try:
+                channel = "preview" if _releases.version_key(manifest["version"])[3] == 0 else "stable"
+            except (RuntimeError, ValueError, TypeError):
+                pass
+        _present(presentation, "identity", manifest["version"], channel, revision)
+        _attach_progress(presentation, Path.home())
     decky = bridge = None
     if with_decky:
         if not {"decky.py", "decky-install"} <= set(manifest["files"]):
             raise RuntimeError("This older package cannot install Decky automatically. Use its documented manual ZIP path or download the current unified package.")
         decky = load_module("deckystream_install_decky", ROOT / "decky.py")
-        print("Checking Decky's authenticated service and existing Steam connection…", flush=True)
+        _present(presentation, "start", "decky")
+        if presentation is None:
+            _notice("Checking Decky's authenticated service and existing Steam connection…", flush=True)
         report = decky.status()
         if not report["ok"]:
+            _present(presentation, "result", "decky", "unavailable")
+            _present(presentation, "explain", "missing-decky")
             if launch:
                 offer_decky_guide("https://decky.xyz/")
             raise RuntimeError(report["message"] + " No app or plugin was replaced. Install/start Decky using its official instructions, keep normal Steam open in Desktop Mode, and rerun this installer.")
-        print("Decky " + report["version"] + " is ready.", flush=True)
+        _present(presentation, "result", "decky", "already-ready")
+        if presentation is None:
+            _notice("Decky " + report["version"] + " is ready.", flush=True)
         bridge = load_module("deckystream_install_bridge", ROOT / "bridge.py")
     home = Path.home()
+    if not with_decky:
+        for skipped in ("decky", "dependencies", "output-state", "plugin"):
+            _present(presentation, "result", skipped, "skipped")
     if with_decky:
         if _releases is None or not hasattr(_releases, "require_plugin_replacement"):
             raise RuntimeError("This installer cannot verify the current Decky plugin version. Use the current recovery package or install app files only.")
@@ -583,13 +652,16 @@ def install(launch=True, with_decky=True, recovery_plugin_version=None, expected
     require_space(base, manifest)
     with installation_lock(base):
         if with_decky:
-            ensure_dependencies(bridge, manifest, home, dependency_consent=dependency_consent)
+            _present(presentation, "start", "dependencies")
+            ensure_dependencies(bridge, manifest, home, dependency_consent=dependency_consent, presentation=presentation)
+            _present(presentation, "start", "output-state")
             require_idle(bridge, close=True)
             with control_lock(home):
                 # Close/recheck while holding the same lock as Start/configure.
                 # A concurrent start cannot race plugin replacement or activation.
                 require_idle(bridge)
                 original_plugin_version = _releases.require_plugin_replacement(manifest["version"], home, recovery_plugin_version, expected_plugin_version)
+                _present(presentation, "result", "output-state")
                 current_path = base / "current"
                 previous = current_path.resolve() if current_path.is_symlink() and current_path.resolve().parent == releases else None
                 validate_activation_paths(base, releases, bin_dir, apps, manifest)
@@ -599,10 +671,15 @@ def install(launch=True, with_decky=True, recovery_plugin_version=None, expected
                     original_plugin_version = legacy_plugin_version
                 plugin_verified = False
                 try:
-                    print("Installing the verified deckystream plugin through Decky…", flush=True)
+                    _present(presentation, "start", "plugin")
+                    if presentation is None:
+                        _notice("Installing the verified deckystream plugin through Decky…", flush=True)
                     decky.helper_request("install", candidate, manifest)
                     plugin_verified = True
+                    _present(presentation, "result", "plugin")
+                    _present(presentation, "start", "application")
                     current = activate_release(base, releases, bin_dir, apps, home, manifest)
+                    _present(presentation, "result", "application")
                 except (OSError, RuntimeError):
                     # An interrupted/timeout request can still be running in
                     # Decky. Never race it with a second rollback request. Only
@@ -618,35 +695,79 @@ def install(launch=True, with_decky=True, recovery_plugin_version=None, expected
                 if recovery_path.is_file() and not recovery_path.is_symlink():
                     recovery_path.unlink()
         else:
+            _present(presentation, "start", "application")
             current = activate_release(base, releases, bin_dir, apps, home, manifest)
-    print("Installed " + DISPLAY_NAME + " " + manifest["version"] + (" in the app and Decky." if with_decky else " app files only; Decky was not installed or verified."))
-    print("Reopen setup from Applications → Multimedia → " + DISPLAY_NAME + " Setup.")
+            _present(presentation, "result", "application")
+    _notice("Installed " + DISPLAY_NAME + " " + manifest["version"] + (" in the app and Decky." if with_decky else " app files only; Decky was not installed or verified."))
+    _notice("Reopen setup from Applications → Multimedia → " + DISPLAY_NAME + " Setup.")
     if "update.py" in manifest["files"]:
-        print("Check and apply updates from Applications → Multimedia → Update " + DISPLAY_NAME + ".")
-    print("Settings, keys, recordings, diagnostic history and unrelated plugins are preserved.")
+        _notice("Check and apply updates from Applications → Multimedia → Update " + DISPLAY_NAME + ".")
+    _notice("Settings, keys, recordings, diagnostic history and unrelated plugins are preserved.")
     if not with_decky:
-        print("Manual Decky ZIP: " + str(current / "deckystream-decky.zip"))
+        _notice("Manual Decky ZIP: " + str(current / "deckystream-decky.zip"))
     if launch:
-        print("Keep this terminal open while configuring deckystream. Finish setup in the browser when done.", flush=True)
-        result = subprocess.run([sys.executable, str(current / "setup.py")])
+        _present(presentation, "start", "setup")
+        _notice("Keep this terminal open while configuring deckystream. Finish setup in the browser when done.", flush=True)
+        try:
+            result = subprocess.run([sys.executable, str(current / "setup.py")])
+        except OSError:
+            _present(presentation, "result", "setup", "failed")
+            raise SetupLaunchError("Files were installed, but the setup process could not start. Reopen deckystream Setup from Applications > Multimedia and check system Python before retrying.") from None
         if result.returncode:
-            raise RuntimeError("Files were installed, but the setup page failed to start. The error is shown above; rerun deckystream Setup after correcting it")
+            _present(presentation, "result", "setup", "failed")
+            raise SetupLaunchError("Files were installed, but the setup page failed to start. The error is shown above; rerun deckystream Setup after correcting it")
+        _present(presentation, "result", "setup")
+    else:
+        _present(presentation, "result", "setup", "skipped")
     return current
 
 
-if __name__ == "__main__":
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--no-launch", action="store_true")
     parser.add_argument("--app-only", action="store_true", help="Install only app files for manual repair/testing; does not install or verify Decky")
     parser.add_argument("--recover-plugin-version", metavar="VERSION", help="Explicitly permit replacing a newer Decky plugin with this exact package version")
     parser.add_argument("--expect-plugin-version", metavar="VERSION", help="Require this exact installed plugin version for an explicit recovery replacement")
-    args = parser.parse_args()
+    parser.add_argument("--plain", action="store_true", help="Use plain terminal output without colour")
+    parser.add_argument("--verbose", action="store_true", help="Show additional fixed public progress details")
+    parser.add_argument("--no-banner", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--bootstrap-progress-v1", action="store_true", help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+    presentation = None
+    outcome = "failed"
+    code = 1
     try:
+        ui = _sibling("installer_ui")
+        presentation = ui.Terminal(("package", "decky", "dependencies", "output-state", "plugin", "application", "setup"),
+                                   plain=args.plain, verbose=args.verbose)
+        if not args.no_banner:
+            _present(presentation, "banner")
+        _present(presentation, "diagnostic", "no-broadcast")
         install(launch=not args.no_launch, with_decky=not args.app_only, recovery_plugin_version=args.recover_plugin_version,
-                expected_plugin_version=args.expect_plugin_version)
+                expected_plugin_version=args.expect_plugin_version, presentation=presentation)
+        outcome = "installed-app-only" if args.app_only else "installed"
+        code = 0
+    except DependencyDeclined as error:
+        _notice("Install declined: " + str(error), file=sys.stderr)
+        outcome = "declined"
+        code = 2 if args.bootstrap_progress_v1 else 1
+    except SetupLaunchError as error:
+        _notice("Setup failed: " + str(error), file=sys.stderr)
+        outcome = "installed-setup-failed"
+        code = 3 if args.bootstrap_progress_v1 else 1
     except subprocess.TimeoutExpired:
-        raise SystemExit("Install timed out while checking or installing a dependency. Inspect Decky/Discover and rerun the same installer to verify or repair the app/plugin pair; settings and recordings are preserved.") from None
+        _notice("Install timed out while checking or installing a dependency. Inspect Decky/Discover and rerun the same installer to verify or repair the app/plugin pair; settings and recordings are preserved.", file=sys.stderr)
     except KeyboardInterrupt:
-        raise SystemExit("Installation was interrupted. Rerun this same installer to verify or repair both copies; do not delete your settings or stream key.") from None
+        _notice("Installation was interrupted. Rerun this same installer to verify or repair both copies; do not delete your settings or stream key.", file=sys.stderr)
+        outcome = "interrupted"
+        code = 130 if args.bootstrap_progress_v1 else 1
     except (OSError, RuntimeError, ValueError, KeyError) as error:
-        raise SystemExit("Install failed: " + str(error))
+        _notice("Install failed: " + str(error), file=sys.stderr)
+    finally:
+        _present(presentation, "finish", outcome)
+        _present(presentation, "close")
+    return code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

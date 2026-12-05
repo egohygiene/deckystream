@@ -1,5 +1,39 @@
 # Current work
 
+## Installer presentation draft — #28, 2026-12-04
+
+This draft is stacked on [release/version PR #42](https://github.com/egohygiene/deckystream/pull/42)
+at `bb60784146eb98cbfaa64e8a6c60d2884f5c0d3b` to share its version/package
+integration. #42 remains draft; its 11 hosted workflows pass at exact-tree
+equivalent PR checkout 4fd143b. No release/tag/deployment occurred. The initial
+two preparation scopes are merged and closed; actual rights/publisher, live
+protection application and device/adoption operations remain under #1/#18/#19.
+
+#28 uses one stdlib helper around the existing bootstrap/installer, with a
+lowercase wordmark, restrained TTY colour, plain/NO_COLOR support, fixed stages,
+bounded allowlisted private logs and exact metadata summaries. Inspect stays a
+single JSON object; stdin, consent, leases and ordinary public exit behavior
+remain. Only matching verified runtimes receive an internal result protocol;
+legacy nonzero outcomes do not imply that nothing was installed. The standard
+plugin remains independent of the Desktop installer helper.
+
+The real post-success receipt/output and setup-spawn misclassification gaps are
+repaired. 372 backend cases (two explicit root-wrapper-only skips), 319 tooling
+cases and 59 independently reviewed focused cases pass on the implementation.
+Python3.9 grammar parses; actual local execution is Python3.12.14. Labelled
+console fixtures/PNG renders are documentation, not real Deck screenshots.
+See [the presentation guide](docs/installer-presentation.md). Commit-bound actual
+package/delivery/browser/native results must be read at this draft's head.
+
+The actual local ACT snapshot at clean bb6078 passed compilation, canonical
+20-archive/15-package audits and native Linux package/CLI stages, then failed at
+upload: ACT0.2.97's emulator rejects the pinned action's `mime_type` field. No
+full local pass or repeated identical attempt is claimed. Actual hosted uploads
+pass. The publisher separately re-audited 37 real ACT-built assets, reproduced
+their bytes across two staging directories and re-audited the independently
+downloaded real CI generic bundle at its exact checkout. Full receipts and
+limitations are on #42/#19, not manufactured approval or publication evidence.
+
 ## Next source batch — #27 and #28, 2026-12-04
 
 The owner authorized merging the first two drafts and closing their preparation

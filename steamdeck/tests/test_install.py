@@ -47,6 +47,43 @@ class ProductInstallBoundaries(unittest.TestCase):
         self.assertTrue((data / "applications/deckystream-setup.desktop").exists())
         self.assertFalse((self.home / ".local/share/deckystream").exists())
 
+    def test_presentation_failure_cannot_rollback_actual_app_activation(self):
+        class UnavailablePresentation:
+            def __getattr__(self, name):
+                def broken(*args):
+                    raise OSError("presentation is unavailable")
+                return broken
+        with contextlib.redirect_stdout(io.StringIO()):
+            current = install.install(launch=False, with_decky=False, presentation=UnavailablePresentation())
+        self.assertEqual(current, self.home / ".local/share/deckystream/current")
+        self.assertTrue(current.is_symlink())
+        self.assertEqual((current / "manifest.json").read_text(), (self.package / "manifest.json").read_text())
+
+    def test_closed_stdout_after_actual_activation_keeps_cli_success(self):
+        class ClosedOutput(io.StringIO):
+            def write(self, value):
+                raise BrokenPipeError("closed terminal")
+        with contextlib.redirect_stdout(ClosedOutput()):
+            code = install.main(["--app-only", "--no-launch", "--plain"])
+        self.assertEqual(code, 0)
+        current = self.home / ".local/share/deckystream/current"
+        self.assertTrue(current.is_symlink())
+        self.assertEqual((current / "manifest.json").read_text(), (self.package / "manifest.json").read_text())
+        self.assertFalse((current.parent / "installation-recovery.json").exists())
+
+    def test_setup_spawn_error_keeps_actual_installed_state_and_internal_partial_code(self):
+        for arguments, expected in (([], 1), (["--bootstrap-progress-v1"], 3)):
+            with self.subTest(arguments=arguments):
+                stdout, stderr = io.StringIO(), io.StringIO()
+                with patch.object(install.subprocess, "run", side_effect=OSError("PRIVATE_SPAWN_DETAIL")), \
+                        contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                    code = install.main(["--app-only", "--plain"] + arguments)
+                self.assertEqual(code, expected)
+                self.assertTrue((self.home / ".local/share/deckystream/current").is_symlink())
+                self.assertIn("[setup failed]", stdout.getvalue())
+                self.assertIn("Files were installed", stderr.getvalue())
+                self.assertNotIn("PRIVATE_SPAWN_DETAIL", stdout.getvalue() + stderr.getvalue())
+
     def test_old_location_kept_when_xdg_data_changes_without_implicit_migration(self):
         with contextlib.redirect_stdout(io.StringIO()):
             original = install.install(launch=False, with_decky=False)
