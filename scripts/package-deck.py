@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+from release_version import check as check_version, require_version
 from decky_package import plugin_files, zip_payload
 
 REPO = Path(__file__).resolve().parents[1]
@@ -67,10 +68,12 @@ def capture_source(epoch):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", default="0.1.0-deck.9")
+    parser.add_argument("--version", help="Assert the checked-out VERSION; defaults to that version")
     parser.add_argument("--revision", default=None)
     parser.add_argument("--allow-dirty", action="store_true", help="Local test packages only; manifest is marked dirty")
     args = parser.parse_args()
+    args.version = require_version(args.version)
+    check_version()
     if not args.version or any(c not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-" for c in args.version):
         raise SystemExit("Invalid version")
     revision = args.revision or command("git", "rev-parse", "HEAD")
@@ -108,7 +111,7 @@ def main():
         revision=revision, dirty=dirty, capture_receipt=(dist / "capture-build.json").read_bytes())
     plugin_zip = zip_payload(plugin, epoch)
     (dist / "deckystream-decky.zip").write_bytes(plugin_zip)
-    files = {name: (REPO / "steamdeck" / name).read_bytes() for name in ["setup.py", "bridge.py", "setup.html", "setup.js", "setup.css", "uninstall.py", "install.py", "Install deckystream.desktop", "decky.py", "update.py", "releases.py", "Update deckystream.desktop", "Update deckystream.sh", "paths.py", "product.py", "Uninstall deckystream.desktop"]}
+    files = {name: (REPO / "steamdeck" / name).read_bytes() for name in ["setup.py", "bridge.py", "setup.html", "setup.js", "setup.css", "uninstall.py", "install.py", "installer_ui.py", "Install deckystream.desktop", "decky.py", "update.py", "releases.py", "Update deckystream.desktop", "Update deckystream.sh", "paths.py", "product.py", "Uninstall deckystream.desktop"]}
     files.update({"deckystream": binary.read_bytes(), "decky-install": helper.read_bytes(), "LICENSE": (REPO / "LICENSE").read_bytes(), "THIRD_PARTY_NOTICES.md": third_party, "STEAM-DECK.md": (REPO / "docs/steam-deck.md").read_bytes(), "deckystream-decky.zip": plugin_zip, "libgstdeckystreamcapture.so": capture_library, "CAPTURE-SOURCE.tar.gz": capture_preferred_source})
     manifest = {"version": args.version, "updater_version": args.version, "revision": revision, "dirty": dirty, "go": "go1.27.4", "node": "24.19.0", "npm": "11.9.0", "platform": "linux/amd64", "files": {name: hashlib.sha256(data).hexdigest() for name, data in sorted(files.items())}}
     files["manifest.json"] = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()

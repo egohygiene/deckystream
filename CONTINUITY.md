@@ -1,5 +1,156 @@
 # Current work
 
+## Protection helper OAuth repair — 2026-12-05
+
+#42 and #43 are merged, through main
+`0a8e5d14cc6cf8293c30f067b48f9b97c6b26d95`. The owner then confirmed that
+their ordinary gh login reads this repository with `admin: true`, but
+`GET /user/installations` returns HTTP403 requiring a GitHub App-authorized
+token. That is a helper authentication-model bug, not evidence that the owner
+needs a new credential or broader organization scope.
+
+The repair verifies public app identities/pinned IDs and the exact repository,
+then delegates actor eligibility to GitHub's ruleset creation API. Exact policy
+and independent readback checks remain; no actor is dropped and no failed write
+is retried. Preview does not claim installation/write-access verification.
+Regression tests exercise the actual gh adapter against the reported OAuth403,
+server422 refusal and incomplete creation/readback. This draft changes no live
+settings; actual owner apply/readback remains pending under #1. Earlier sections
+below retain their historical checkpoint status.
+
+## Installer presentation draft — #28, 2026-12-04
+
+This draft is stacked on [release/version PR #42](https://github.com/egohygiene/deckystream/pull/42)
+at `bb60784146eb98cbfaa64e8a6c60d2884f5c0d3b` to share its version/package
+integration. #42 remains draft; its 11 hosted workflows pass at exact-tree
+equivalent PR checkout 4fd143b. No release/tag/deployment occurred. The initial
+two preparation scopes are merged and closed; actual rights/publisher, live
+protection application and device/adoption operations remain under #1/#18/#19.
+
+#28 uses one stdlib helper around the existing bootstrap/installer, with a
+lowercase wordmark, restrained TTY colour, plain/NO_COLOR support, fixed stages,
+bounded allowlisted private logs and exact metadata summaries. Inspect stays a
+single JSON object; stdin, consent, leases and ordinary public exit behavior
+remain. Only matching verified runtimes receive an internal result protocol;
+legacy nonzero outcomes do not imply that nothing was installed. The standard
+plugin remains independent of the Desktop installer helper.
+
+The real post-success receipt/output and setup-spawn misclassification gaps are
+repaired. 372 backend cases (two explicit root-wrapper-only skips), 319 tooling
+cases and 59 independently reviewed focused cases pass on the implementation.
+Python3.9 grammar parses; actual local execution is Python3.12.14. Labelled
+console fixtures/PNG renders are documentation, not real Deck screenshots.
+See [the presentation guide](docs/installer-presentation.md). Commit-bound actual
+package/delivery/browser/native results must be read at this draft's head.
+
+The actual local ACT snapshot at clean bb6078 passed compilation, canonical
+20-archive/15-package audits and native Linux package/CLI stages, then failed at
+upload: ACT0.2.97's emulator rejects the pinned action's `mime_type` field. No
+full local pass or repeated identical attempt is claimed. Actual hosted uploads
+pass. The publisher separately re-audited 37 real ACT-built assets, reproduced
+their bytes across two staging directories and re-audited the independently
+downloaded real CI generic bundle at its exact checkout. Full receipts and
+limitations are on #42/#19, not manufactured approval or publication evidence.
+
+## Next source batch — #27 and #28, 2026-12-04
+
+The owner authorized merging the first two drafts and closing their preparation
+issues, then implementing these next two as separate reviewable drafts. #38 is
+merged at `79312dadcd6e0459a4cc97836982b1634994d9f2`; #39 merged at
+`225b51f441be40bd8d2f96986b04c2607f69f87b` after all 11 fresh combined-source
+workflows passed at f501b00. Both preparation issues are closed at the owner's
+request; their operational rights/settings gates remain explicit under #1. #34 is closed against its prepared-policy/owner-command
+fallback; the create attempt failed and live readback found no rules. Actual
+settings enforcement remains an explicit #1 owner operation, never a claimed pass.
+
+#27 is [draft PR #42](https://github.com/egohygiene/deckystream/pull/42). It
+introduces one plain SemVer VERSION, initially 1.0.0-rc.1, with derived tag
+and preview/stable channel and generated npm mirrors. Real build entrypoints
+refuse mismatched assertions. Ordinary CI remains nonpublishing; historical
+snapshot audit fixtures remain distinct from source-bound canonical candidates.
+Reviewable version/changelog proposals and deliberate publication preparation
+are source work; no public release, tag, deployment or signature is created here.
+The proposal helper stages only a leased generated branch/draft PR, preserves
+changelog history and explicitly requests existing nonpublishing checks for
+workflow-token-generated events. Manual prepare/qualify/publish modes require
+actual current-main qualification, source/asset/plan-bound owner decisions and
+stable device evidence. Missing/skipped/neutral checks and newer failed reruns
+refuse; draft/publication retries never clobber differing tags/assets. The
+existing source auditors recheck downloaded bytes without executing payloads.
+See docs/release-automation.md for actual commands, defaults and alternatives.
+#28 wraps the existing installer without changing consent or release trust.
+
+The restored cloud runtime is verified, but the prior checkout/tools were absent.
+A new single checkout was cloned; no additional worktree was created. Supported
+Go1.27.4 (official SHA-256 verified), Node24.19.0/npm11.9.0, Python3.12.14,
+Inkscape1.4 and the exact DejaVu font execute. The private tool activation is
+`source /workspace/.deckystream-tools/activate`. ACT0.2.97, its exact pinned image
+and action-source cache are installed. A genuine Docker bind/disk preflight at
+f501b00 passed with no shortfalls; no workflow pass follows from that preflight.
+No caches were pruned, environment template/snapshot published or money spent.
+
+The old source receipts below remain historical. Record actual committed draft
+heads, commands, platforms, hashes and failed/skipped/unavailable/unrun outcomes.
+Real Deck/controller/Flatpak/provider/adoption, final rights and public delivery
+remain under the existing acceptance issues. Keep original dependencies intact.
+
+
+## Owner-requested merge and next batch — 2026-12-04
+
+The owner requested closing the first two preparation scopes and continuing
+with #27 release/version automation and #28 installer presentation, as separate
+drafts. #38 merged at `79312dadcd6e0459a4cc97836982b1634994d9f2`; #39 integrates
+that source before its merge. Preserve both earlier records below as history.
+The branding issue closes its concrete preparation scope; actual artwork rights,
+production asset adoption, publisher identity and release approval remain under
+#1/#18. No new human approval, ownership or trademark fact was supplied.
+
+The fresh cloud workspace is available with about 30 GiB free; previous local
+capacity receipts do not describe this new machine. Rebootstrap the pinned
+supported tools and perform a new ACT preflight before claiming availability.
+Protection preview succeeded; the create request stopped without verified
+application. Read live rules before any retry; preserve the administrator owner
+command and actual outcome separately from the saved source policy.
+
+
+## Selected branding/licensing draft — #32, 2026-12-01
+
+The owner requested #34 and #32 first as independent draft PRs for review.
+The maintenance scope is [PR #38](https://github.com/egohygiene/deckystream/pull/38)
+at `895ee31616365e9fab50763676221fb930e082a2`; it is not merged into this branding
+branch. Branding is [PR #39](https://github.com/egohygiene/deckystream/pull/39).
+Both drafts start from main `14acbc67b429a50a8bedfcbd7ed6d31a6f8ff14a`.
+Current workflow is draft review, not automatic merge, live settings, rights
+approval or publication. Other professional v1 issues #27–#34 and retained
+#17–#19 acceptance remain under #1; optional auth remains #8.
+
+#32 retains the exact selected aurora masters and concepts. It prepares a
+concrete MIT code/original-art proposal with generated-hero/third-party limits,
+exact source/notices/derivative inventory and an offline audit. Human/governance
+approval fields remain proposed/null. The real stale identity-source hash in the
+kit manifest/archive is repaired without changing the rendered artwork. The
+guide uses one identical byte constant so its audit does not trust the ZIP's own
+guide. Use [the owner packet](docs/migration-brand-packet.md),
+not a future unpublished Identity release, for the usable scoped pin choice.
+
+The offline audit and 18 focused regressions pass, including coordinated
+source/export/archive drift and proposed individual-art approval refusal. Exact
+Inkscape 1.4/font raster reproduction, UI/product/support drift, the offline site
+build/check and its 12 safety cases pass. The hash-pinned retained Identity
+validator passes with no diagnostics; released v1.0.0 reproduces the two null
+guidance IDN1003 failures. Neither source validation nor a consistent export is
+human rights approval or official production adoption.
+
+Pinned local tools execute. The workspace has roughly 414 MiB free; large
+ACT/native allocation remains capacity-gated. Preserve caches/work and use
+available free hosted checks. #34's
+actual ACT preflight refused before probe/workflow allocation; its read-only
+protection preview succeeded, and live rules remain unapplied. Each draft needs
+its own exact-source checks; historical green receipts below qualify only the
+recorded older revisions. Actual device/provider/adoption tests remain unrun.
+
+Earlier sections below preserve previous checkpoints, not current-source passes.
+
 ## Professional v1 draft review — #34 and #32, 2026-12-01
 
 The owner requested these first two scopes as separate draft PRs, with defaults

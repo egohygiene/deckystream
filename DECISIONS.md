@@ -1,5 +1,86 @@
 # Decision records
 
+## Ordinary administrator authentication for protection — repair, 2026-12-05
+
+Use public app slug/ID checks plus GitHub ruleset actor validation, not
+`/user/installations`, for the owner-run helper. The reported normal gh OAuth
+login has repository admin access but cannot use App-user installation APIs.
+Do not require an App token or organization administration scope to compensate.
+Keep the owner-selected administrator/Codex/Dependabot bypass set and explicit
+extra-app selection unchanged. Server acceptance and exact readback prove the
+saved policy; they do not prove an app's selected-repository installation or
+grant write access. Existing differing rules, partial/mismatched responses and
+uncertain writes still refuse without replacement, actor removal or retry.
+
+## Installer presentation integration — proposal, 2026-12-04
+
+Keep the existing installer and release reader as the operation/trust boundary;
+the new shared stdlib helper owns presentation only. Fixed public stage events
+enter a bounded private log; child output and authorization-bearing setup links
+are not copied there. Machine inspection stays JSON-only and redirected output
+stays plain. Default public exit codes remain compatible; only matching verified
+bootstrap/runtime code opts into an internal result protocol for declined,
+interrupted or installed-with-setup-failure outcomes.
+
+A receipt, terminal output or renderer-finalization failure cannot change a
+completed installation's classification or trigger rollback. An installed app
+with a failed setup launch remains installed and receives an actionable next
+step. These choices preserve explicit consent, output state, private data and
+legacy recovery; they do not authorize a stream, release or deployment.
+
+## Version and installer source defaults — proposal, 2026-12-04
+
+Use a single plain SemVer VERSION (first proposed public test version
+1.0.0-rc.1); derive v-prefixed tags and preview/stable channel. Npm manifests are
+checked generated mirrors, not independent version authorities. Real package
+commands reject mismatched versions. Keep source-build dev behavior and old
+receipt/comparison fixtures honest. Canonical candidate audit mode must verify
+the source VERSION instead of weakening historical snapshot checks.
+
+Prepare reviewable release/version/changelog automation and manually invoked,
+nonpublishing-by-default delivery. Ordinary feature/main merges cannot publish
+stable or deploy. RC publication and later stable remain separately authorized
+operations against qualified exact source and actual approval/device facts.
+Stable assets are rebuilt with their own embedded version, never renamed RCs.
+
+For #28, use a small stdlib presentation helper around the existing installer:
+fixed stages/outcomes, restrained TTY-only colour, plain/NO_COLOR support and
+bounded allowlisted private logs. Preserve stdin, explicit dependency consent,
+leases/recovery and machine-readable inspect output. A failed receipt or log
+write must not change the real installation outcome. These are reviewable
+implementation choices; no actual release or deployment is approved here.
+
+
+## Owner-requested preparation closure — 2026-12-04
+
+The owner said, "as long as they are in repo standalone too then that's fine"
+and requested closing both scopes and starting the next two. Merge the reviewed
+maintenance and brand-preparation drafts, preserve standalone artwork and close
+their bounded preparation issues against evidence. Continue #27 and #28 as draft
+PRs. This accepts continuing with the prepared packet; it supplies no additional
+legal rights, final asset-adoption, publisher or release facts. Keep those actual
+approval records honest and their remaining production decisions under #1/#18.
+
+
+## Selected brand review proposal — 2026-12-01
+
+The settled deckystream name, egohygiene repository and 01/aurora direction are
+retained. #32 proposes retaining MIT for code and offering MIT for original
+project artwork, with preserved notices and generated-hero provenance. It does
+not establish exclusive ownership, copyright eligibility, third-party rights or
+trademark clearance. Actual rights and owner approvals remain proposed/null
+until the owner's recorded review. CC0 or CC BY for original artwork are
+alternatives described in the review packet; none is silently selected.
+
+Retain the immutable optional Identity source pin already in the consumer lock
+for this bounded source-preview scope. The published v1.0.0 validator rejects
+this consumer's nullable guidance, while the exact retained source validator
+accepts it. Do not pretend that source pin is a release, wait indefinitely for
+an anticipated release, or change Identity from this repository. The local
+draft exporter verifies source consistency, not official production adoption.
+See [the source/rights/Identity review packet](docs/migration-brand-packet.md)
+for the exact inspection, proposed publisher boundary and real remaining facts.
+
 ## Professional v1 maintenance proposal — 2026-12-01
 
 The owner requested #34 and #32 first, as separate draft PRs for review. Routine

@@ -1,0 +1,16 @@
+fixture preview; no installation or broadcast was performed
+
+   .----.
+  /  ~  \   deckystream
+  \  ~  /   your game. your stream.
+   '----'
+
+  version 1.0.0-rc.1 | preview | source aaaaaaaaaaaa
+  [1/7] Local package verification
+  [ok] Local package verification - completed
+  [2/7] Decky Loader connection
+  [unavailable] Decky Loader connection - not available
+  next: Install or start Decky using https://decky.xyz/, keep normal Steam open in Desktop Mode, then retry.
+
+  [failed] Inspect the terminal reason and retained candidate, then rerun the same complete build to verify or repair.
+  1.0.0-rc.1 | preview | source aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa

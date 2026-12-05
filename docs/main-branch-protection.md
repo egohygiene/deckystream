@@ -37,8 +37,19 @@ Both policies deliberately allow repository administrators (repository role ID
 app ID `29110`) to bypass them at any time, including deletion or moving refs.
 This is the requested owner/selected-bot access, so these policies do not promise
 absolute tag immutability. The assistant acts through its existing user or app
-credential. **Bypass never grants repository write permission.** App slugs and
-their actual repository installations are verified; Dependabot is built in.
+credential. **Bypass never grants repository write permission.** Public app
+slugs and the pinned default app IDs are verified. GitHub validates actor
+eligibility when saving a ruleset; the exact response and independent readback
+must retain every selected actor. This verifies the saved policy, not an app's
+installation selection or actual repository access. Dependabot is built in.
+
+An ordinary administrator `gh auth login` is supported. The helper does not
+enumerate `/user/installations`: that endpoint requires authentication authorized
+to a GitHub App and returns HTTP 403 for an ordinary GitHub CLI OAuth login,
+even when the account has repository admin access. No App token or broader
+organization-administration scope is needed for this helper. GitHub documents
+the [App-specific endpoint](https://docs.github.com/en/rest/apps/installations#list-app-installations-accessible-to-the-user-access-token)
+separately from [repository ruleset creation](https://docs.github.com/en/rest/repos/rules#create-a-repository-ruleset).
 
 Future release automation can create a fresh `v*` tag using its own reviewed
 `contents: write` permission without inheriting the Codex app's bypass. No
@@ -69,13 +80,17 @@ an earlier verified policy remains saved. Inspect current settings after any
 ambiguous response rather than blindly retrying. Do not run concurrent applies.
 
 A repository admin role is necessary but the active credential must also be
-allowed to use the repository Administration API. A `403`, missing app visibility
-or failed readback is a limitation to resolve with the owner's normal admin
-login, not proof of applied protection. The helper does not refresh credentials
-or weaken policies to get past a refusal. A successful **preview** proves reads
-and the prepared policy; only a successful `--apply` with the reported readback
-links proves those named policies were saved. Review effective inherited rules
-separately. No live application was performed by the implementation of #34.
+allowed to use the repository Administration API. Failures identify a fixed
+endpoint category and HTTP status when available, without echoing raw API
+diagnostics or credentials. A refused creation or failed readback is not proof
+of applied protection. Inspect the current rules before another apply: a failed
+response may follow a successful first creation. The helper does not refresh
+credentials, retry or drop rejected actors to get past a refusal. A successful
+**preview** proves reads, app identities and the prepared policy; it does not
+test write permission or prove app installation/access. Only a successful
+`--apply` with the reported readback links proves those named policies were
+saved. Review effective inherited rules separately. No live application was
+performed by the implementation of #34.
 
 Dependency review depends on the separate **Dependency Graph** setting at
 <https://github.com/egohygiene/deckystream/settings/security_analysis> and actual

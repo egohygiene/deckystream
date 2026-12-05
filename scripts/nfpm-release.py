@@ -290,14 +290,13 @@ def audit_package(name, data, target, kind, version, identity, documents):
     return result
 
 
-def audit(directory, revision, target=None):
+def audit(directory, revision, target=None, *, candidate=False):
     identity = G.source(revision)
     require(directory.is_dir() and not directory.is_symlink(), "Unsafe package artifact directory")
     metadata = json.loads((directory / "metadata.json").read_bytes())
     version = metadata.get("version", "")
-    require(metadata.get("commit") == revision and metadata.get("project_name") == "deckystream"
-            and re.fullmatch(r"0\.0\.0-dev\.g[0-9a-f]{7,40}", version)
-            and revision.startswith(version.split(".g", 1)[1]), "Snapshot source/version mismatch")
+    require(metadata.get("commit") == revision and metadata.get("project_name") == "deckystream", "Snapshot source/project mismatch")
+    selected_version = G.artifact_version(version, revision, candidate)
     targets = {t for t in G.TARGETS if t[0] == "linux"}
     if target:
         require(target == "linux-amd64", "Only the explicit Linux amd64 focused subset is supported")
@@ -326,7 +325,8 @@ def audit(directory, revision, target=None):
         sidecars[provenance_name] = G.canonical(provenance)
         output.update(sidecars)
         records.append(record)
-    summary = {"schema_version": 1, "source": identity, "version": version, "packages": records,
+    summary = {"schema_version": 1, "source": identity, **selected_version,
+        "artifact_mode": "canonical-candidate" if candidate else "revision-snapshot", "packages": records,
         "package_count": len(records), "matrix": "focused-linux-amd64" if target else "all-five-linux-targets",
         "integrity": "passed", "native_execution": "unrun-by-audit", "publication": "not-authorized-by-audit",
         "limits": ["Bounded static package inspection is not package-manager execution or OBS integration.",
@@ -499,6 +499,7 @@ def main():
     p.add_argument("--output", type=Path, default=ROOT / ".local-ci/nfpm-release")
     a = commands.add_parser("audit")
     a.add_argument("--revision", required=True)
+    a.add_argument("--candidate", action="store_true", help="Require the exact canonical version from selected source VERSION")
     a.add_argument("--artifacts", type=Path, required=True)
     a.add_argument("--output", type=Path, required=True)
     a.add_argument("--target", choices=["linux-amd64"])
@@ -521,7 +522,7 @@ def main():
         elif args.action == "focused":
             print(json.dumps(focused(args.output, args.goreleaser)))
         elif args.action == "audit":
-            documents, summary = audit(args.artifacts, args.revision, args.target)
+            documents, summary = audit(args.artifacts, args.revision, args.target, candidate=args.candidate)
             G.write_documents(args.output, documents)
             print(json.dumps({"packages": summary["package_count"], "matrix": summary["matrix"], "integrity": "passed"}))
         else:

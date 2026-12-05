@@ -14,6 +14,20 @@ into an unpublished owner packet. The candidate workflow builds both twice,
 compares bytes and exercises the packaged verification-only entry point before
 the existing browser/native matrix. It never publishes the packet.
 
+The product version comes from root `VERSION`; tool versions below are separate
+pinned build inputs. Before building, check the generated npm mirrors and derive
+the runtime path in your current shell:
+
+```sh
+python3 scripts/release-version.py check
+candidate_version=$(python3 scripts/release-version.py show --format value)
+runtime_archive="dist/deckystream-deck_${candidate_version}_linux_amd64.tar.gz"
+```
+
+`--version` is an assertion against that source, not a way to relabel it. Change
+versions through the reviewed release proposal; old receipts and fixtures retain
+their original version identities. Development source builds are not publication.
+
 Use Go **1.27.4**, Node **24.19.0**, npm **11.9.0**, and Python **3.12+** for the
 packaging/test environment. Packaging also requires a working local Docker
 daemon to build the small app-filtered capture source against the pinned
@@ -45,7 +59,7 @@ govulncheck ./...
 Commit source before making a release candidate:
 
 ```sh
-python3 scripts/package-deck.py --version 0.1.0-deck.9
+python3 scripts/package-deck.py --version "$(python3 scripts/release-version.py show --format value)"
 ```
 
 The script uses the current full commit SHA and refuses a dirty checkout. For
@@ -68,8 +82,8 @@ Browser tests use Playwright **1.62.0** and Chromium. They install into temporar
 homes, use fixture credentials and extract the actual archive/ZIP:
 
 ```sh
-python3 steamdeck/tests/browser-setup.py dist/deckystream-deck_0.1.0-deck.9_linux_amd64.tar.gz
-python3 steamdeck/tests/browser-setup.py dist/deckystream-deck_0.1.0-deck.9_linux_amd64.tar.gz --upgrade-from /path/to/deckystream-deck_0.1.0-deck.1_linux_amd64.tar.gz
+python3 steamdeck/tests/browser-setup.py "$runtime_archive"
+python3 steamdeck/tests/browser-setup.py "$runtime_archive" --upgrade-from /path/to/deckystream-deck_0.1.0-deck.1_linux_amd64.tar.gz
 python3 steamdeck/tests/browser-panel.py dist/deckystream-decky.zip
 ```
 
@@ -137,7 +151,7 @@ Decky helper, setup and updater Desktop launchers. Build the optional standalone
 updater from that exact clean runtime archive, without rebuilding the runtime:
 
 ```sh
-python3 scripts/package-updater.py dist/deckystream-deck_0.1.0-deck.9_linux_amd64.tar.gz
+python3 scripts/package-updater.py "$runtime_archive"
 ```
 
 Check discovery without changing the installation:
@@ -168,9 +182,9 @@ and verifies the plugin and unrelated order/prompts:
 ```sh
 python3 steamdeck/tests/decky-transport-smoke.py dist/decky-install dist/deckystream-decky.zip \
   --upstream /path/to/pinned-decky-sources \
-  --runtime-archive dist/deckystream-deck_0.1.0-deck.9_linux_amd64.tar.gz \
+  --runtime-archive "$runtime_archive" \
   --previous-archive /path/to/deckystream-deck_0.1.0-deck.1_linux_amd64.tar.gz \
-  --updater-zip dist/deckystream-one-click-update_0.1.0-deck.9_linux_amd64.zip
+  --updater-zip "dist/deckystream-one-click-update_${candidate_version}_linux_amd64.zip"
 ```
 
 The full-archive options execute the real unified installer twice and check
@@ -220,7 +234,7 @@ Run both new browser harnesses against the packaged assets:
 
 ```sh
 python3 steamdeck/tests/browser-mixer-panel.py dist/deckystream-decky.zip
-python3 steamdeck/tests/browser-mixer-setup.py dist/deckystream-deck_0.1.0-deck.9_linux_amd64.tar.gz
+python3 steamdeck/tests/browser-mixer-setup.py "$runtime_archive"
 python3 -m unittest discover -s scripts/tests -p 'test_*.py' -v
 python3 scripts/release-audit.py --revision "$(git rev-parse HEAD)" --output dist/supply-chain
 ```

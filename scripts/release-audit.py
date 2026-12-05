@@ -34,7 +34,7 @@ SDK_SOURCE = {
     "src/types.ts": "93e5ecece4cde0d92bc2d2e77efcc5d4d9b1091211586aec83ce44d484daa51f"}
 SDK_RUNTIME_SHA256 = "9fdcc09e2a9596e05a71dd2ac758f1d0d9c69a18ff74a04862eac150312f3f17"
 SDK_TYPES_SHA256 = "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
-RUNTIME_FILES = frozenset({"setup.py", "bridge.py", "setup.html", "setup.js", "setup.css", "uninstall.py", "install.py", "Install deckystream.desktop",
+RUNTIME_FILES = frozenset({"setup.py", "bridge.py", "setup.html", "setup.js", "setup.css", "uninstall.py", "install.py", "installer_ui.py", "Install deckystream.desktop",
     "decky.py", "update.py", "releases.py", "Update deckystream.desktop", "Update deckystream.sh", "paths.py", "product.py", "Uninstall deckystream.desktop",
     "deckystream", "decky-install", "LICENSE", "THIRD_PARTY_NOTICES.md", "STEAM-DECK.md", "deckystream-decky.zip", "libgstdeckystreamcapture.so", "CAPTURE-SOURCE.tar.gz"})
 PLUGIN_FILES = frozenset({"main.py", "releases.py", "paths.py", "product.py", "plugin.json", "package.json", "bin/deckystream", "bin/libgstdeckystreamcapture.so",

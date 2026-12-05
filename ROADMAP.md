@@ -2,6 +2,11 @@
 
 Current professional v1 journey under [#1](https://github.com/egohygiene/deckystream/issues/1):
 
+#42/#43 are merged. The owner-run main/tag protection helper is receiving a
+bounded OAuth compatibility repair: ordinary gh admin authentication must not
+depend on App-user installation APIs. Actual live protection readback remains
+an explicit #1 operation, separate from preparing or merging that repair.
+
 1. **#34 maintenance/protections, then #32 branding/licensing:** separate draft
    PRs with concrete defaults and alternatives for owner review. Live protection
    application and artwork rights/adoption approval remain distinct actions.
@@ -17,8 +22,9 @@ Current professional v1 journey under [#1](https://github.com/egohygiene/deckyst
    publication, record adoption, and reconcile #1 last after legacy retirement.
 
 This order is prioritization, not new hard dependencies between unrelated work.
-The owner currently requested only the first two drafts before review. No merge,
-release or deployment is implied. Independent auth research #8 is outside the
+The owner subsequently requested merging/closing the first two preparation
+scopes and implementing #27/#28 as separate drafts. Final artwork/publication
+facts remain explicit under #1; no new release or deployment is implied. Independent auth research #8 is outside the
 manual-key v1 critical path. The older journey below preserves original criteria.
 The [delivery guide](docs/installer-delivery.md) separates local preparation,
 CI artifacts and real public installation. No old criterion is pre-passed.

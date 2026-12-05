@@ -11,6 +11,7 @@ import stat
 import subprocess
 import zipfile
 
+
 ROOT = Path(__file__).resolve().parents[1]
 BOOTSTRAP_NOTICES = b"""deckystream Desktop bootstrap
 The bundled project helpers are distributed under the accompanying MIT LICENSE.
@@ -24,7 +25,7 @@ import hashlib, json, os, pathlib, stat, sys, tempfile, zipfile
 
 def prepare():
     names = {"__main__.py", "bootstrap.py", "releases.py", "update.py", "paths.py",
-             "product.py", "bootstrap-metadata.json", "LICENSE", "THIRD_PARTY_NOTICES.md"}
+             "product.py", "installer_ui.py", "bootstrap-metadata.json", "LICENSE", "THIRD_PARTY_NOTICES.md"}
     os.umask(0o077)
     with zipfile.ZipFile(sys.argv[0]) as archive:
         entries = archive.infolist()
@@ -82,7 +83,7 @@ def source_files(version, revision, epoch):
     releases.version_key(version)
     files = {"__main__.py": ENTRYPOINT, "LICENSE": (ROOT / "LICENSE").read_bytes(),
              "THIRD_PARTY_NOTICES.md": BOOTSTRAP_NOTICES}
-    for name in ("bootstrap.py", "releases.py", "update.py", "paths.py", "product.py"):
+    for name in ("bootstrap.py", "releases.py", "update.py", "paths.py", "product.py", "installer_ui.py"):
         path = ROOT / "steamdeck" / name
         info = path.lstat()
         if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > 1024 * 1024:
@@ -136,12 +137,15 @@ def build(version, output):
 
 
 def main():
+    from release_version import check as check_version, require_version
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", required=True)
+    parser.add_argument("--version", help="Assert the checked-out VERSION; defaults to that version")
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     try:
-        print(build(args.version, args.output))
+        version = require_version(args.version)
+        check_version()
+        print(build(version, args.output))
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
         raise SystemExit(str(error)) from None
 

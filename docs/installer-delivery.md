@@ -56,7 +56,7 @@ Build the bootstrap into a new absolute directory outside the checkout:
 
 ```sh
 candidate_parent=$(mktemp -d)
-python3 scripts/package-bootstrap.py --version 0.1.0-deck.9 \
+python3 scripts/package-bootstrap.py --version "$(python3 scripts/release-version.py show --format value)" \
   --output "$candidate_parent/bootstrap"
 ```
 
@@ -65,8 +65,10 @@ audit directory paths with the actual matching outputs, and use the version
 selected for that candidate:
 
 ```sh
+candidate_version=$(python3 scripts/release-version.py show --format value)
+runtime_archive="dist/deckystream-deck_${candidate_version}_linux_amd64.tar.gz"
 python3 scripts/prepare-installer-release.py \
-  --runtime "$PWD/dist/deckystream-deck_0.1.0-deck.9_linux_amd64.tar.gz" \
+  --runtime "$PWD/$runtime_archive" \
   --primary /absolute/path/to/qualified-primary/second \
   --bootstrap "$candidate_parent/bootstrap/deckystream-install.pyz" \
   --revision "$(git rev-parse HEAD)" \
@@ -106,13 +108,14 @@ The output directory is new and private, with these delivery assets:
 | `INSTALLER-SHA256SUMS` | Delivery manifest and all staged assets, excluding this checksum list itself |
 | Optional audit files | Matching release audit, SPDX inventory and unsigned provenance with their checksum list |
 
-The additive installer manifest uses schema version 1:
+The additive installer manifest uses schema version 1. This illustrative RC
+value follows `VERSION`; actual manifests bind the selected source's exact value:
 
 ```json
 {
   "schema_version": 1,
   "repository": "egohygiene/deckystream",
-  "version": "0.1.0-deck.9",
+  "version": "1.0.0-rc.1",
   "revision": "FULL_40_CHARACTER_LOWERCASE_GIT_SHA",
   "platform": "linux/amd64",
   "dirty": false,

@@ -1,0 +1,196 @@
+{
+  "schema": "deckystream.brand-production-proposal/v1",
+  "status": "proposed-owner-review",
+  "preparedAt": "2026-12-01",
+  "baselineRevision": "14acbc67b429a50a8bedfcbd7ed6d31a6f8ff14a",
+  "ownerApproval": null,
+  "project": {
+    "id": "decky-stream",
+    "displayName": "deckystream",
+    "repository": "https://github.com/egohygiene/deckystream"
+  },
+  "settledFacts": {
+    "nameAndRepository": "Owner selected lowercase deckystream and the egohygiene/deckystream repository. Naming does not establish a legal rights holder.",
+    "creativeDirection": "Owner selected 01 / aurora. This is direction selection, not final source/export/rights approval.",
+    "selectionRecord": ".identity/candidates/concepts/selection.json",
+    "originalRecords": "Historical szmyty/obsgod creator, generation and source-creation fields remain factual history; current project metadata is canonical above."
+  },
+  "recommendation": {
+    "codeLicense": "Keep existing MIT license and original copyright; do not replace upstream attribution.",
+    "originalArtworkLicense": "MIT for separately authored original vectors and retained generated hero only to the extent the owner holds licensable rights. This record proposes the choice and does not grant unavailable rights.",
+    "rationale": "One familiar permissive license keeps redistribution, modification and contribution simple for this free plugin. Retain tool/generated-art provenance and all separate dependency/font obligations.",
+    "artworkAlternatives": [
+      {
+        "license": "CC0-1.0",
+        "tradeoff": "Most permissive reuse to the extent legally possible, without an attribution condition; does not clear third-party or trademark rights."
+      },
+      {
+        "license": "CC-BY-4.0",
+        "tradeoff": "Requires attribution for licensed artwork reuse; adds a separate artwork license and attribution obligations."
+      }
+    ],
+    "trademarkPolicy": "No endorsement by Valve, Decky, OBS or streaming providers; no exclusive trademark ownership or clearance claim. No paid registration/search is proposed.",
+    "legalEntity": "Not inferred from the GitHub organization or repository namespace."
+  },
+  "artwork": [
+    {
+      "id": "mark",
+      "path": ".identity/candidates/aurora/mark.svg",
+      "bytes": 1844,
+      "sha256": "f3b68d3937e49767a80415d98177f36f9d80adcd4b6cc8d0441ce0b87485a9c3",
+      "recordedCreator": "OpenAI Codex, for szmyty/obsgod",
+      "recordedMethod": "Separately authored SVG orbital stream geometry based on visually inspected owner-selected 01 / aurora direction; not traced, automatically vectorized or asserted identical to the raster concept.",
+      "proposedLicense": "MIT",
+      "licenseScope": "Only copyright or related rights the owner actually holds and may license; no exclusive ownership, human authorship, copyright eligibility, trademark clearance or third-party permission is asserted.",
+      "existingRightsRecord": ".identity/candidates/aurora/inventory.json",
+      "humanApproval": null
+    },
+    {
+      "id": "mark-small",
+      "path": ".identity/candidates/aurora/mark-small.svg",
+      "bytes": 926,
+      "sha256": "e53ee844953468d21e8c7255bea8e1e18f715859ffb2eead6ae5d05ca9819356",
+      "recordedCreator": "OpenAI Codex, for szmyty/obsgod",
+      "recordedMethod": "Separately authored SVG orbital stream geometry based on visually inspected owner-selected 01 / aurora direction; not traced, automatically vectorized or asserted identical to the raster concept.",
+      "proposedLicense": "MIT",
+      "licenseScope": "Only copyright or related rights the owner actually holds and may license; no exclusive ownership, human authorship, copyright eligibility, trademark clearance or third-party permission is asserted.",
+      "existingRightsRecord": ".identity/candidates/aurora/inventory.json",
+      "humanApproval": null
+    },
+    {
+      "id": "hero-master",
+      "path": ".identity/candidates/aurora/hero-master.png",
+      "bytes": 1465734,
+      "sha256": "6b3c458e2f81b9d31435fcbc87c86e8f5c8ad7df579dfca34f578beac5e75b2c",
+      "recordedCreator": "OpenAI image generation requested for this repository",
+      "recordedMethod": "One image_gen edit from retained selected references; original output preserved unchanged. See hero-generation.json for exact prompt and reference digests.",
+      "proposedLicense": "MIT",
+      "licenseScope": "Only copyright or related rights the owner actually holds and may license; no exclusive ownership, human authorship, copyright eligibility, trademark clearance or third-party permission is asserted.",
+      "existingRightsRecord": ".identity/candidates/aurora/hero-generation.json",
+      "humanApproval": null
+    }
+  ],
+  "notices": [
+    {
+      "path": "LICENSE",
+      "sha256": "1247f4e3b0b202b9db385c4ab28d8c8f2a69b16f25b236f1c63f930d3ec6c6af",
+      "license": "MIT",
+      "scope": "Original obs-cli notice; Christian Muehlhaeuser (2020), unchanged."
+    },
+    {
+      "path": "steamdeck/capture/LICENSE",
+      "sha256": "258b73263e16be217d5b8120e700feceb0957e4573ca1f06d1a0885eb35ce01e",
+      "license": "MIT",
+      "scope": "Independent capture implementation notice, unchanged."
+    },
+    {
+      "path": "steamdeck/capture/THIRD_PARTY_NOTICES.md",
+      "sha256": "d8c031b8fc963dcf5ebfb6f0db337fc551f7c568fadf3a5baf61f7399292a2e3",
+      "license": "LicenseRef-PerHeader-MIT-and-LGPL",
+      "scope": "Actual included capture header notices are authoritative for each PipeWire/SPA MIT, GStreamer LGPL-2.0-or-later and GLib LGPL-2.1-or-later file; this aggregate description does not replace those notices or relicense runtime dependencies."
+    },
+    {
+      "path": "steamdeck/decky/LICENSE.LGPL-2.1",
+      "sha256": "8c953bd3d8c44c562ec95f6ac32ad5c82db5fa374462e6bf529c4dec8436853d",
+      "license": "LGPL-2.1",
+      "scope": "Replaceable Decky API runtime and preferred-source distribution keep their existing obligations."
+    },
+    {
+      "path": "steamdeck/decky/LICENSE.qrcode-generator.txt",
+      "sha256": "3a850fa5f08101db6f40676c2786e10bd2cd5fff7b12ffdf1e0c434d4e49d90c",
+      "license": "MIT",
+      "scope": "Bundled QR generator attribution, unchanged."
+    },
+    {
+      "path": "branding/licenses/DejaVu.txt",
+      "sha256": "e180b3d65bf650dffffd71dd21b6180767b469a18dd87e1d8552be69bb9ecdf0",
+      "license": "LicenseRef-DejaVu",
+      "scope": "Exact Bitstream Vera/DejaVu notice accompanies font-derived exports; no font binary is redistributed."
+    },
+    {
+      "path": "branding/licenses/Identity-MIT.txt",
+      "sha256": "1deb55b00af813e1c8f086e851d0e1ed2084ea942a54996f069df05cd0561372",
+      "license": "MIT",
+      "scope": "Identity source/tool notice, unchanged."
+    }
+  ],
+  "identity": {
+    "decision": "retain-reviewed-optional-source-preview",
+    "selectedImplementation": "cfb6c29bd02589a47fc48050ab02e7e0da359719",
+    "selectedReleasedToolchain": null,
+    "toolchainLock": ".identity/toolchain.lock.json",
+    "liveInspectedAt": "2026-12-01",
+    "latestPublishedStable": {
+      "tag": "v1.0.0",
+      "revision": "aaad8839104704cf57bfa846539b3b875421e03d",
+      "publishedAt": "2026-08-28T05:30:18Z",
+      "url": "https://github.com/egohygiene/identity/releases/tag/v1.0.0"
+    },
+    "publishedPrereleases": [
+      "v1.0.0-rc.2"
+    ],
+    "observedMain": "a2cba4d853ce93fe24a12a01cfc37cf7d741cf40",
+    "compatibilityComparison": {
+      "platform": "Linux x86_64",
+      "python": "3.12.14",
+      "baselineRevision": "14acbc67b429a50a8bedfcbd7ed6d31a6f8ff14a",
+      "command": "python3 VERIFIED_SAME_REVISION_VALIDATE_IDENTITY_PY --repository-root . --format json",
+      "releasedValidator": {
+        "revision": "aaad8839104704cf57bfa846539b3b875421e03d",
+        "sha256": "dfe7569b9614d20c596aeaa54d24b48212b8238beeec35841934f4c9668b2d90",
+        "exitCode": 1,
+        "diagnostics": [
+          {
+            "code": "IDN1003",
+            "path": "/documents/guidance/usage"
+          },
+          {
+            "code": "IDN1003",
+            "path": "/documents/guidance/voice"
+          }
+        ],
+        "explanation": "The stable schema permits null optional guidance, but its validator resolves both nulls as required paths. Its published implementation is incompatible with this intentionally absent guidance."
+      },
+      "retainedValidator": {
+        "revision": "cfb6c29bd02589a47fc48050ab02e7e0da359719",
+        "sha256": "aea7ba3ff1f331acb0cf2d05501c56c4d89c15ad41c8c57b4fd7448b323175f5",
+        "exitCode": 0,
+        "diagnostics": []
+      },
+      "pinAvailability": "All nine immutable lock URLs were fetched and matched their recorded SHA-256 values on 2026-12-01. This is source availability, not execution of a published binary."
+    },
+    "scope": "The optional authoring source and existing local draft exporter are useful now. Do not wait for an anticipated Identity release, label this source pin a release, or claim approved native compiler/adoption conformance. A later actual released-toolchain adoption is a separate deliberate update."
+  },
+  "publisherProposal": {
+    "releaseDestination": "https://github.com/egohygiene/deckystream/releases",
+    "responsibility": "The owner selects an authorized repository publisher during release review; automation may prepare artifacts without publishing.",
+    "supportContact": "Existing repository issues and SECURITY.md reporting route; no new email, payee, support promise or organization-wide identity is invented.",
+    "publicDocs": "Existing offline static preview; deployment destination and approval are separate.",
+    "previewPolicy": "Recommend an explicitly unsigned release candidate with exact source/artifact hashes and limitations until a real signing identity is configured; no signature or release approval is claimed here.",
+    "store": "No Decky Store admission, submission or endorsement is claimed."
+  },
+  "ownerReview": {
+    "decisionsRequested": [
+      "Approve or replace the proposed MIT treatment for original vectors and generated hero, within actual rights held.",
+      "Confirm any additional rights/attribution restrictions known to the owner; choose the actual public publisher responsibility.",
+      "Accept exact source/export artwork for production separately from the already selected creative direction."
+    ],
+    "factsNotInvented": [
+      "No exclusive ownership, human authorship, copyright eligibility, rights transfer or trademark clearance.",
+      "No third-party permission beyond preserved upstream licenses.",
+      "No final human asset approval, publisher legal entity, signature, product release or deployment."
+    ],
+    "howToRecord": "During actual PR review, record the chosen scope, reviewer, actual review time and durable decision evidence. An accepted proposal may use status accepted-owner-review and ownerApproval {reviewedBy, reviewedAt, evidence}; evidence is a repository-relative owner decision record. That records the proposal choice, not automatic approval of every source. Use the supported Identity source/adoption workflow for actual asset decisions and production sources. Keep original proposal/history and requalify changed source."
+  },
+  "qualification": {
+    "integrityCommand": "python3 scripts/review-branding.py --format json",
+    "rasterCommand": "python3 scripts/generate-aurora-kit.py --raster --check",
+    "uiCommand": "python3 scripts/generate-aurora-ui.py --check",
+    "sourceContractCommand": "python3 scripts/generate-brand-identity-proof.py --validator VERIFIED_PINNED_VALIDATE_IDENTITY_PY",
+    "limits": [
+      "Checks prove their exact source and byte consistency; they do not supply rights or human approval.",
+      "Generated hero reruns are not deterministic; preserve its pinned original raster master.",
+      "Real Steam Deck/controller/menu legibility, provider viewing, final release matrix and adoption remain separate evidence."
+    ]
+  }
+}
