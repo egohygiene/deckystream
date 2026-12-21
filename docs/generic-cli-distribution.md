@@ -6,7 +6,7 @@ Flatpak, Decky, capture libraries or provider integrations. Cross-compilation is
 not native-platform support or a published stable release.
 
 The pinned GoReleaser 2.20.2 configuration builds the existing 20 target variants
-with Go 1.27.4, explicit `CGO_ENABLED=0`, `-trimpath` and `-buildvcs=true`.
+with Go 1.27.5, explicit `CGO_ENABLED=0`, `-trimpath` and `-buildvcs=true`.
 The workflow always uses
 `release --snapshot --skip=publish,sign --clean`. No command here publishes,
 deploys, configures accounts or broadcasts.

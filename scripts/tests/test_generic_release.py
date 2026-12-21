@@ -243,7 +243,7 @@ class GenericReleaseTests(unittest.TestCase):
                 self.assertEqual(json.loads(G.prepare_documents(IDENTITY)["GO-NOTICES.json"])["modules"][0]["name"], DEP["name"])
 
     def test_binary_parser_retains_platform_and_refuses_replacements(self):
-        text = "binary: go1.27.4\n\tmod\tgithub.com/egohygiene/deckystream\t(devel)\n\tdep\texample.test/library\tv1.2.3\th1:pinned\n\tbuild\tGOOS=windows\n\tbuild\tGOARCH=arm64\n"
+        text = "binary: go1.27.5\n\tmod\tgithub.com/egohygiene/deckystream\t(devel)\n\tdep\texample.test/library\tv1.2.3\th1:pinned\n\tbuild\tGOOS=windows\n\tbuild\tGOARCH=arm64\n"
         with patch.object(G, "command", return_value=text):
             deps, settings = G.binary_metadata(b"binary")
             self.assertEqual(deps, [DEP])

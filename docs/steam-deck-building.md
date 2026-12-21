@@ -28,7 +28,7 @@ runtime_archive="dist/deckystream-deck_${candidate_version}_linux_amd64.tar.gz"
 versions through the reviewed release proposal; old receipts and fixtures retain
 their original version identities. Development source builds are not publication.
 
-Use Go **1.27.4**, Node **24.19.0**, npm **11.9.0**, and Python **3.12+** for the
+Use Go **1.27.5**, Node **24.19.0**, npm **11.9.0**, and Python **3.12+** for the
 packaging/test environment. Packaging also requires a working local Docker
 daemon to build the small app-filtered capture source against the pinned
 bookworm builder in `steamdeck/capture/build.Dockerfile`. The compiler stage runs
@@ -38,7 +38,7 @@ Go, Node, npm or Docker. The Desktop helper uses the Deck's system Python 3.9+.
 
 The Go module requires **Go 1.26.0 or newer** after the production WebSocket
 security repair in [#24](https://github.com/egohygiene/deckystream/issues/24).
-Continue using the pinned **1.27.4** compiler for supported development and
+Continue using the pinned **1.27.5** compiler for supported development and
 reproducible packages. This source-consumer minimum follows the fixed indirect
 `golang.org/x/net` requirement; Steam Deck users install the compiled package.
 

@@ -85,8 +85,8 @@ def main():
     if len(revision) != 40 or any(c not in "0123456789abcdef" for c in revision):
         raise SystemExit("Use a full source commit SHA")
     epoch = int(command("git", "show", "-s", "--format=%ct", revision))
-    if "go1.27.4" not in command("go", "version"):
-        raise SystemExit("Use the pinned Go 1.27.4 toolchain")
+    if "go1.27.5" not in command("go", "version"):
+        raise SystemExit("Use the pinned Go 1.27.5 toolchain")
     if command("node", "--version") != "v24.19.0" or command("npm", "--version") != "11.9.0":
         raise SystemExit("Use the pinned Node 24.19.0 and npm 11.9.0 tools")
     subprocess.run([sys.executable, str(REPO / "scripts/generate-product.py"), "--check"], check=True)
@@ -113,7 +113,7 @@ def main():
     (dist / "deckystream-decky.zip").write_bytes(plugin_zip)
     files = {name: (REPO / "steamdeck" / name).read_bytes() for name in ["setup.py", "bridge.py", "setup.html", "setup.js", "setup.css", "uninstall.py", "install.py", "installer_ui.py", "Install deckystream.desktop", "decky.py", "update.py", "releases.py", "Update deckystream.desktop", "Update deckystream.sh", "paths.py", "product.py", "Uninstall deckystream.desktop"]}
     files.update({"deckystream": binary.read_bytes(), "decky-install": helper.read_bytes(), "LICENSE": (REPO / "LICENSE").read_bytes(), "THIRD_PARTY_NOTICES.md": third_party, "STEAM-DECK.md": (REPO / "docs/steam-deck.md").read_bytes(), "deckystream-decky.zip": plugin_zip, "libgstdeckystreamcapture.so": capture_library, "CAPTURE-SOURCE.tar.gz": capture_preferred_source})
-    manifest = {"version": args.version, "updater_version": args.version, "revision": revision, "dirty": dirty, "go": "go1.27.4", "node": "24.19.0", "npm": "11.9.0", "platform": "linux/amd64", "files": {name: hashlib.sha256(data).hexdigest() for name, data in sorted(files.items())}}
+    manifest = {"version": args.version, "updater_version": args.version, "revision": revision, "dirty": dirty, "go": "go1.27.5", "node": "24.19.0", "npm": "11.9.0", "platform": "linux/amd64", "files": {name: hashlib.sha256(data).hexdigest() for name, data in sorted(files.items())}}
     files["manifest.json"] = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()
     files["install.py"] = (REPO / "steamdeck/install.py").read_bytes()
     files["Install deckystream.desktop"] = (REPO / "steamdeck/Install deckystream.desktop").read_bytes()

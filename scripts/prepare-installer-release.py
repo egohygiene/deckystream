@@ -155,7 +155,7 @@ def inspect_runtime(runtime, revision):
             "Runtime filename/root differs from its version")
     AUDIT.verify_manifest(files, manifest)
     require((manifest.get("go"), manifest.get("node"), manifest.get("npm")) ==
-            ("go1.27.4", "24.19.0", "11.9.0"), "Runtime toolchain identity mismatch")
+            ("go1.27.5", "24.19.0", "11.9.0"), "Runtime toolchain identity mismatch")
     require(read_regular(runtime.parent / "manifest.json", MAX_METADATA) == files["manifest.json"],
             "Runtime sidecar manifest differs from the packaged manifest")
     artifacts = {runtime.name: archive, "manifest.json": files["manifest.json"],
@@ -183,7 +183,7 @@ def inspect_primary(primary, version, revision, expected_zip):
     identity(receipt, version, revision)
     require(receipt.get("archive") == "deckystream-decky.zip" and
             receipt.get("sha256") == sha(archive) and
-            receipt.get("source_tools") == {"go": "go1.27.4", "node": "24.19.0", "npm": "11.9.0"},
+            receipt.get("source_tools") == {"go": "go1.27.5", "node": "24.19.0", "npm": "11.9.0"},
             "Primary build receipt differs from its archive or pinned source tools")
     require(receipt.get("source_files_sha256") == source_inventory(revision),
             "Primary build receipt does not match the complete selected source inventory")

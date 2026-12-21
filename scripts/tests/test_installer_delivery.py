@@ -71,7 +71,7 @@ class InstallerDeliveryTests(unittest.TestCase):
         self.runtime = self.runtime_dir / ("deckystream-deck_" + self.version + "_linux_amd64.tar.gz")
         self.write_runtime()
         self.receipt = {**self.expected, "archive": "deckystream-decky.zip", "sha256": DELIVERY.sha(self.zip),
-            "source_tools": {"go": "go1.27.4", "node": "24.19.0", "npm": "11.9.0"},
+            "source_tools": {"go": "go1.27.5", "node": "24.19.0", "npm": "11.9.0"},
             "source_files_sha256": {"fixture-source.py": DELIVERY.sha(b"source")}}
         self.write_primary()
         self.bootstrap_files = {name: ("bootstrap fixture:" + name).encode()
@@ -88,7 +88,7 @@ class InstallerDeliveryTests(unittest.TestCase):
         patch.object(DELIVERY, "bootstrap_source", side_effect=lambda *args: dict(self.expected_bootstrap)).start()
 
     def write_runtime(self):
-        manifest = {**self.expected, "go": "go1.27.4", "node": "24.19.0", "npm": "11.9.0",
+        manifest = {**self.expected, "go": "go1.27.5", "node": "24.19.0", "npm": "11.9.0",
                     "files": {name: DELIVERY.sha(data) for name, data in self.payload.items()
                               if name != "manifest.json"}}
         self.payload["manifest.json"] = DELIVERY.canonical(manifest)
