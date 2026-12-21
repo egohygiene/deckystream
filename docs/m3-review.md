@@ -1,5 +1,8 @@
 # Milestone 3 owner and publisher packet
 
+> **Historical OBSGod record.** Downloads are offline. Do not run the old
+> commands. Use [current setup](getting-started.md) or [recovery](legacy-cleanup-kit.md).
+
 Prepared 2026-11-13. The owner authorized #47/#24/#48/#49/#50 and expressly
 excluded #51. Implementation is prepared in draft **[#58](https://github.com/szmyty/obsgod/pull/58)
 → [#59](https://github.com/szmyty/obsgod/pull/59) → [#60](https://github.com/szmyty/obsgod/pull/60)**.

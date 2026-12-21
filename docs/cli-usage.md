@@ -1,12 +1,30 @@
 # Original remote OBS CLI usage
 
-The stable executable remains `deckystream`. See [configuration](configuration.md)
+The executable is `deckystream`. See [configuration](configuration.md)
 for the development candidate’s layered settings and machine output.
 
 New reusable automation should use the versioned [public API and JSON command
 family](api-v1.md). The compatible commands below retain their original
 acknowledgement/output behavior. Optional [creator workflows](creator-workflows.md)
 compose the public API without provider-specific behavior in the OBS core.
+
+## Build from source
+
+The independent module is `github.com/egohygiene/deckystream`. Old OBSGod
+install URLs and imports no longer resolve reliably. Use a clean checkout
+of a reviewed [Deckystream revision](https://github.com/egohygiene/deckystream)
+with the [pinned Go toolchain](steam-deck-building.md). From the project root,
+verify that `go list -m` prints the module above, then build the CLI locally.
+
+```sh
+go list -m
+go build -mod=readonly -o ./deckystream .
+./deckystream --help
+```
+
+This builds the remote OBS client only. For the plugin, follow
+[Getting started](getting-started.md). For Go clients, use the
+[updated API import](api-v1.md) and pin the same reviewed revision.
 
 ## Usage
 

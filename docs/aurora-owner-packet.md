@@ -1,5 +1,8 @@
 # deckystream review owner packet
 
+> **Historical OBSGod record.** Downloads are offline. Do not run the old
+> commands. Use [current setup](getting-started.md) or [recovery](legacy-cleanup-kit.md).
+
 Immutable artifact checkpoint: [`f2b160823800e3befd7440e6bcce8d135845a008`](https://github.com/szmyty/obsgod/tree/f2b160823800e3befd7440e6bcce8d135845a008). All 18 public files were independently downloaded and matched their expected hashes. Read the [source qualification and limits](aurora-integration-checkpoint.md). The artifact branch is never a source merge target.
 
 This checkpoint provides the [standard plugin ZIP](https://raw.githubusercontent.com/szmyty/obsgod/f2b160823800e3befd7440e6bcce8d135845a008/obsgod-decky.zip), [checksums](https://raw.githubusercontent.com/szmyty/obsgod/f2b160823800e3befd7440e6bcce8d135845a008/SHA256SUMS), [build receipt](https://github.com/szmyty/obsgod/blob/f2b160823800e3befd7440e6bcce8d135845a008/build-receipt.json), [qualification summary](https://github.com/szmyty/obsgod/blob/f2b160823800e3befd7440e6bcce8d135845a008/qualification-summary.json), [reviewed public proof](https://raw.githubusercontent.com/szmyty/obsgod/f2b160823800e3befd7440e6bcce8d135845a008/aurora-af7-public-proof.zip), [criterion review](https://github.com/szmyty/obsgod/blob/f2b160823800e3befd7440e6bcce8d135845a008/criteria-review.json), [owner tests](https://github.com/szmyty/obsgod/blob/f2b160823800e3befd7440e6bcce8d135845a008/OWNER-TESTS.md) and [reproduction commands](https://github.com/szmyty/obsgod/blob/f2b160823800e3befd7440e6bcce8d135845a008/REPRODUCE.md). It is a **review-only checkpoint**, not a GitHub release/tag, deployment, updater offer, migration or complete device/release qualification.

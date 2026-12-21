@@ -1,5 +1,8 @@
 # Roadmap 1 review packet
 
+> **Historical OBSGod record.** Downloads are offline. Do not run the old
+> commands. Use [current setup](getting-started.md) or [recovery](legacy-cleanup-kit.md).
+
 Implementation and available local qualification were prepared in stacked draft
 PRs. The owner has now explicitly authorized merging that stack and closing
 milestone 1. This is an administrative implementation checkpoint, not proof of

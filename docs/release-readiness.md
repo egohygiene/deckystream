@@ -43,12 +43,13 @@ Run `python3 scripts/review-branding.py --format json` for the current source,
 pixel reproduction and final source/platform/device checks remain separate.
 
 Confirm the authorized publisher, actual final source/artifacts and applicable
-publication approval after qualification. Release publication, site deployment
-and old-repository retirement are separate actions. No new contact email, legal
+publication approval after qualification. OBSGod was retired separately.
+Use the [recovery guide](legacy-cleanup-kit.md) for existing installations. No new contact email, legal
 entity, trademark clearance, signature or support commitment is invented.
 
 ## Historical packets
 
+**The former OBSGod downloads are offline. Do not run the archived commands.**
 Everything below describes its stated older candidate, including historical
 branch/API observations. Preserve the exact artifacts/commands and consult the
 live finalization issue above for today's source and gates. The older

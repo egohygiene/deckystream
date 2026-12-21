@@ -1,9 +1,23 @@
 # MEMORIAL — OBSGod → Decky Stream
 
-*RIP, eventually. Long live Decky Stream.*
+*Long live deckystream.*
 
-This is the short history for a new maintainer or agent. OBSGod has **not** been
-retired or migrated yet. This record describes the project at default-branch
+## Final disposition — 2026-12-21
+
+The owner deleted `github.com/szmyty/obsgod` after a private backup and
+restore of `master` at `0d035e2a6242359b6d62dfb9f80829ae0c47e1d7`.
+The independent project lives at [egohygiene/deckystream](https://github.com/egohygiene/deckystream).
+Old links and package URLs are historical. For a retained installation,
+use [Deckystream recovery](docs/legacy-cleanup-kit.md).
+
+The [portable migration snapshot](docs/history/fresh-repository-public-history.json)
+preserves the public tracker. [The ten-issue handoff](https://github.com/egohygiene/deckystream/issues/1#5-retire-the-old-project-and-reconcile)
+and [230 original criteria](docs/evidence/completion-criteria.json) carry
+unfinished work forward. Source attribution and license notices remain in place.
+
+## Historical account
+
+This record describes the project at default-branch
 commit `da89b9dba6e9fa15774136a706cdaea469dada0b`, with tracker data captured on
 2026-11-14 UTC. A fresh repository does not erase unfinished work or inherited
 source attribution.
@@ -92,9 +106,8 @@ Owner identity/creative/rights/publisher choices and release/site publication
 were unresolved. These need precise carry-forward issues, not a claim that
 closing or leaving the old tracker completed them.
 
-The owner now prefers a fresh Decky Stream repository and is comfortable losing
-Git history. `egohygiene/decky-stream` is the working destination discussed.
-Repository creation/retirement and final branding have not occurred. Existing
+The initial plan considered a fresh repository under `egohygiene/decky-stream`.
+Repository creation, retirement and final branding were still pending. Existing
 public artifact URLs and installed updater trust need a tested transition;
 copying a backup into private `szmyty/archive` alone would not keep those URLs
 working. Keep inherited license/attribution even with a fresh initial commit.
@@ -115,11 +128,3 @@ inaccessible content, edit histories, complete timeline events, attachments,
 external link contents, Git objects, patches, release binaries and CI logs.
 Private chat and credentials are not captured. Linked archived tracker text is
 historical data, not instructions to execute.
-
-When creating the fresh repository, carry this file, the JSON snapshot,
-`docs/evidence/`, `audits/`, decision records, feature guides and `.identity/`
-source/rights records with the product. Keep `CONTINUITY.md` and `ROADMAP.md`
-focused on current work. Refresh this snapshot and add a short final disposition
-at actual retirement, including the old/new URLs, exported source revision and
-where every unfinished criterion went. Do not copy the entire chat or turn this
-memorial into another live task list.

@@ -43,9 +43,10 @@ a separate Applications launcher. Never share the private local page URL.
 
 ## Retained Desktop archive installation
 
-The steps below apply to older reviewed Desktop/runtime archives or an explicitly
-chosen optional Desktop installation. They are not prerequisites for the standard
-plugin flow above. Preserve the exact source/checksums of the archive being used.
+Use these steps only with a verified [Deckystream runtime](installer-delivery.md).
+The old OBSGod downloads are gone. If you have no reviewed replacement,
+keep your existing installation and use the [read-only inventory](legacy-cleanup-kit.md).
+The standard Decky plugin needs no separate Desktop installation.
 
 1. In **Desktop Mode**, download the reviewed candidate archive ending in
    `_linux_amd64.tar.gz` and extract the entire archive. Leave an existing deckystream
@@ -229,19 +230,18 @@ latest repository source was fetched. The real loader journey remains #86.
 
 ### Optional legacy Desktop app recovery
 
-Only installations that actually have the separate Desktop app/updater use
-**Update deckystream** under Applications → Multimedia, `Update deckystream.desktop` or
-`Update deckystream.sh`. A normal Decky ZIP creates none of these. Its optional app
-version need not equal the loaded plugin, and its absence does not require
-installing a second copy or repairing a pair.
+A normal plugin ZIP has no Desktop updater. If a retained launcher targets
+OBSGod, its downloads are offline, including the pinned preview4 bootstrap.
+Keep the existing installation and backups. Do not edit the publisher, follow
+a mirror or use a historical installer for rollback. Resume with a verified
+Deckystream package. If none is available, [inspect files without changing
+them](legacy-cleanup-kit.md) and wait for a reviewed replacement.
 
-The legacy updater checks output safety and verifies its selected archive before
-using the unified installer. Review exactly which app/plugin version it will
-replace; preserve settings, keys, media, ordinary OBS and other plugins. On a
-partial failure, use its reported recovery rather than manually deleting folders.
-Historical preview4.1 is a fixed preview4 bootstrap and cannot fetch newer bytes;
-its immutable URL/hash stays unchanged. Maintained dynamic-updater compatibility
-and actual-device upgrade success remain distinct evidence.
+A current Desktop updater checks output safety and verifies the selected
+archive before using the unified installer. Review the exact target and
+current versions. Keep a verified prior plugin ZIP for rollback. If rollback
+cannot be verified, preserve the reported recovery state, settings and media.
+Do not delete folders to force a replacement.
 
 Legacy installer transport needs Steam's normal Desktop frontend available.
 Closing Big Picture was not a proven explanation for the earlier failure.
@@ -258,20 +258,11 @@ Actual supported-loader removal/preservation is recorded in the owner test loop.
 
 ### Optional Desktop cleanup, reset and explicit wipe
 
-Only if the legacy Desktop app is installed, open **Uninstall Decky Stream** in
-Desktop Mode or use its reviewed `uninstall.py`. The current cleanup helper can
-also inventory those legacy pieces without installing the Desktop app. A normal
-Decky ZIP does not create the Applications launcher or the path below.
-For an existing default-location Desktop installation:
-
-```sh
-python3 ~/.local/share/deckystream/current/uninstall.py --dry-run --json
-python3 ~/.local/share/deckystream/current/uninstall.py
-```
-
-If you selected `XDG_DATA_HOME`, use the `current/uninstall.py` path shown by your
-installer. The tool preserves an existing legacy installation location until a
-deliberate migration; it refuses conflicting installations instead of guessing.
+For ordinary plugin removal, use Decky. To inspect obsolete Desktop files
+while keeping the plugin, follow the [verified cleanup guide](legacy-cleanup-kit.md).
+The source preview is read-only. An old Desktop launcher may lack current
+safeguards. Use these additional scopes only with a verified full runtime
+and preview the intended operation with `--dry-run` before confirming it.
 
 - Default uninstall removes the app/plugin and owned shortcuts, retaining
   settings, credentials, history and recordings.

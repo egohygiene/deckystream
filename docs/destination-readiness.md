@@ -18,16 +18,16 @@ End users installing the plugin do not need this maintainer tool or gh.
 
 ## Collect a checkpoint
 
-Use an explicit existing repository and real PR number. This concrete command
-can inspect the current compatible repository; **it cannot qualify a future
-destination or resolve its existing Graph/billing gates**:
+Use the independent repository and a real PR number. This example checks
+[Deckystream PR #47](https://github.com/egohygiene/deckystream/pull/47).
+Choose the actual release PR when reviewing a candidate.
 
 ```bash
 umask 077
 deckystream_readiness_parent=$(mktemp -d)
 python3 scripts/destination-readiness.py \
-  --repository szmyty/obsgod \
-  --pull-request 114 \
+  --repository egohygiene/deckystream \
+  --pull-request 47 \
   --output "$deckystream_readiness_parent/current-repository"
 ```
 
@@ -35,8 +35,7 @@ The output directory must be new, under existing protected ancestry. Existing
 reports, links and unsafe paths are preserved. It contains `readiness.json` and
 `readiness.md`. Keep them for review before sharing. A closed/merged PR can still
 provide a real historical base/head observation; no synthetic ACT refs are used.
-After an approved migration, supply the actual chosen `OWNER/deckystream` and
-its real PR number, rather than treating the example above as destination proof.
+The former OBSGod #114 example is retired. Its service receipts remain historical.
 
 Exit codes:
 

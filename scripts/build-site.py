@@ -173,6 +173,7 @@ def render(root=ROOT):
         "ISSUES_URL": base_url + "/issues",
         "LICENSE_URL": base_url + "/blob/" + ref + "/LICENSE",
         "DECK_GUIDE_URL": base_url + "/blob/" + ref + "/docs/steam-deck.md",
+        "CLEANUP_URL": base_url + "/blob/" + ref + "/docs/legacy-cleanup-kit.md",
         "QUALIFICATION_URL": base_url + "/issues/1",
         "REVISION": html.escape(source["revision"]),
         "DIRTY_NOTE": " (working tree includes uncommitted files)" if source["dirty"] else "",

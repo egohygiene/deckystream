@@ -52,6 +52,15 @@ class BuildSiteSafety(unittest.TestCase):
     def test_identical_inputs_produce_identical_bytes(self):
         self.assertEqual(self.render(), self.render())
 
+    def test_current_recovery_links(self):
+        pages = self.render()
+        for page in ("updates.html", "uninstall.html"):
+            self.assertIn(b"https://github.com/egohygiene/deckystream/blob/HEAD/docs/legacy-cleanup-kit.md",
+                          pages[page])
+        for name, body in pages.items():
+            if name.endswith(".html"):
+                self.assertNotIn(b"szmyty/obsgod", body.lower(), name)
+
     def test_python_bytecode_cache_does_not_change_outputs(self):
         first = self.render()
         cache = self.source / "site/tests/__pycache__"

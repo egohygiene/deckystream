@@ -1,5 +1,8 @@
 # Install the reviewed Milestone 2 candidate
 
+> **Historical OBSGod record.** Downloads are offline. Do not run the old
+> commands. Use [current setup](getting-started.md) or [recovery](legacy-cleanup-kit.md).
+
 This is **0.1.0-deck.7**, an unpublished review candidate built from exact source
 `0eac1ed9746e6a5999a196777bde5455222f46eb`. All available local checks passed;
 actual Steam Deck/OBS33/provider and required CI/review acceptance remain open.

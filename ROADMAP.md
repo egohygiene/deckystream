@@ -19,7 +19,7 @@ an explicit #1 operation, separate from preparing or merging that repair.
    verification under #18**, then the shared real Steam Deck/provider test/fix
    session. Local preparation and hosted artifacts are not public availability.
 6. Qualify rebuilt stable bytes, review the exact assets/rights/evidence before
-   publication, record adoption, and reconcile #1 last after legacy retirement.
+   publication, record adoption, and reconcile #1 last.
 
 This order is prioritization, not new hard dependencies between unrelated work.
 The owner subsequently requested merging/closing the first two preparation
@@ -39,10 +39,14 @@ acceptance dependencies, artwork rights or release gates.
 Current destination: **egohygiene/deckystream** (`main`). The first snapshot
 push is verified at `38464de765e913ca977f7e4cdae16dec0884d24b`.
 [Finalization #1](https://github.com/egohygiene/deckystream/issues/1) carries the
-remaining qualification, manual testing, release and retirement work;
+remaining qualification, manual testing and release work;
 [auth research #8](https://github.com/egohygiene/deckystream/issues/8) remains
 independent. Historical issue numbers below refer to `szmyty/obsgod` and retain
 their original criteria/dependencies. Migration alone passes no product tests.
+
+The owner has retired OBSGod. Its download URLs are offline. Use the
+[cleanup guide](docs/legacy-cleanup-kit.md) for recovery. All sequences
+and original ticket links below describe the historical project.
 
 ## Active journey: polish, prepare, migrate, then test
 

@@ -1,5 +1,9 @@
 # Fresh deckystream repository: owner-run preparation
 
+> **Historical migration only.** The source has been deleted. Do not run the
+> creation, preparation or export commands below. Use the [preserved records](history/README.md)
+> and [current installation guide](getting-started.md).
+
 ## Executed first-push recovery
 
 The owner creation step made `egohygiene/deckystream` (ID `1467389697`), but its

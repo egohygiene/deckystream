@@ -1,9 +1,11 @@
 # Configure a destination in Gaming Mode
 
-Issue [#79](https://github.com/szmyty/obsgod/issues/79) adds **Stream destination**
+OBSGod #79 added **Stream destination**
 to the normal Decky panel. The plugin package includes this form; a separately
 installed Desktop application is not required. Provider login and phone/QR
-authorization remain research in #89.
+authorization remain research in [#8](https://github.com/egohygiene/deckystream/issues/8).
+[Deckystream #49](https://github.com/egohygiene/deckystream/issues/49) tracks
+the remaining device privacy checks.
 
 Choose the Kick guide, enter your own Stream URL and separate stream key from
 the creator dashboard, and select **Save destination & settings**. Twitch,

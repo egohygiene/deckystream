@@ -7,7 +7,7 @@ operations use the shared application/API boundary:
 
 `internal/commands -> internal/obs -> pkg/api/v1.Client.Legacy -> pkg/automation -> pinned goobs -> OBS`
 
-The original **9.AC2** requirement in [#46](https://github.com/szmyty/obsgod/issues/46)
+The original **9.AC2** requirement in [OBSGod #46](history/fresh-repository-public-history.json)
 is “CLI commands use the same underlying application/API implementation.” This
 integration supplies that source wiring with a compatibility adapter; it does
 not accept every original #9 criterion, publish stable v1 or replace final-source
@@ -104,7 +104,7 @@ with stronger v1 operations.
 # Legacy CLI migration contract
 
 This is the implementation map for the remaining **9.AC2** requirement in
-[#46](https://github.com/szmyty/obsgod/issues/46): “CLI commands use the same
+[OBSGod #46](history/fresh-repository-public-history.json): “CLI commands use the same
 underlying application/API implementation.” It describes source inspected at
 `575e4e278599a94bbeeef334531cc60fb6714115`; it does not claim the migration or
 new qualification is complete. The intact [original criteria and dependencies](evidence/completion-criteria.json)

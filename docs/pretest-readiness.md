@@ -1,5 +1,8 @@
 # Ready for the guided Steam Deck test
 
+> **Historical OBSGod record.** Downloads are offline. Do not run the old
+> commands. Use [current setup](getting-started.md) or [recovery](legacy-cleanup-kit.md).
+
 The feasible implementation and current testing handoff are prepared. Start with
 the [short testing booklet](testing-booklet.md); we will work through one page at
 a time and repair demonstrated failures before continuing dependent steps.

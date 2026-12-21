@@ -17,11 +17,10 @@ No old software receipt is a new source, Steam Deck or provider-viewer pass.
 
 ## Historical previews and evidence interpretation
 
-Each [preview release](https://github.com/szmyty/obsgod/releases) carries its exact
+The retired OBSGod releases are offline. Their archived records identify the
 source revision in `manifest.json`, artifact hashes in `SHA256SUMS`, and commands,
-outcomes and limitations in `qualification.json`. Use that release's receipts;
-an earlier passing run does not qualify newer source. This is a hardware preview
-and does not establish stable v1 readiness.
+outcomes and limitations in `qualification.json`. Those results apply only to
+the recorded hardware previews. The new source needs fresh qualification.
 
 ## Required evidence
 

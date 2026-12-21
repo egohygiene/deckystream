@@ -1,9 +1,10 @@
 # Public OBS API and JSON contract
 
-`github.com/szmyty/obsgod/pkg/api/v1` is the reusable, provider-independent Go
+`github.com/egohygiene/deckystream/pkg/api/v1` is the reusable, provider-independent Go
 boundary. An importing application can connect, query, start and stop OBS without
-running the executable. The module path remains compatible with existing users;
-the Decky Stream display name does not authorize a repository/module migration.
+running the executable. Update imports and module requirements together.
+The retired OBSGod module has no supported redirect. See the
+[CLI source build](cli-usage.md#build-from-source).
 
 This is a **v1 contract candidate at the reviewed source revision**, not a
 published stable v1 release. Pin the exact reviewed commit until a qualified
@@ -17,7 +18,7 @@ import (
     "context"
     "os"
     "time"
-    obs "github.com/szmyty/obsgod/pkg/api/v1"
+    obs "github.com/egohygiene/deckystream/pkg/api/v1"
 )
 
 ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)

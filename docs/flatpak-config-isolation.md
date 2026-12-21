@@ -1,5 +1,8 @@
 # Apply the managed OBS configuration inside the sandbox
 
+> **Historical OBSGod record.** Downloads are offline. Do not run the old
+> commands. Use [current setup](getting-started.md) or [recovery](legacy-cleanup-kit.md).
+
 The owner's Gaming Mode photo shows a Start request, dependency checks, a launch
 request and a 20-second readiness wait ending with no local control listener.
 It does not identify a crash, authentication error or successful capture.

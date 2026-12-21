@@ -128,6 +128,6 @@ The previous reviewed source candidate was
 `bf72ca4ae028f78895eadee6d3874734a1cccd05`, with review-only artifact commit
 `9ad051ecbb41df92c723a54bdfb6aaaeb1097898` and follow-up evidence at
 `250b29b437c14429a3049f3f0206bd6f16e0253d`. These historical receipts qualify
-their recorded revisions only. See [release history](https://github.com/szmyty/obsgod/releases)
-for what the owner actually published; this changelog does not rename or replace
-those immutable artifacts.
+their recorded revisions only. The OBSGod release URLs are offline. See the
+[historical records](docs/history/README.md) and the
+[current build guide](docs/getting-started.md).

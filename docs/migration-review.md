@@ -1,5 +1,9 @@
 # Repository and name migration preparation
 
+> **Historical rehearsal.** Deckystream is independent and OBSGod was deleted.
+> Earlier publisher assumptions and commands below describe the old project.
+> See [current updates and recovery](steam-deck.md#updates-and-recovery).
+
 **Active owner update, 2026-11-22:** Prepare and create the fresh repository
 before the hands-on test session. Use the [owner-run snapshot runbook](fresh-repository-runbook.md)
 and [post-migration finalization template](finalization-checklist.md). The

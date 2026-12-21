@@ -1,5 +1,8 @@
 # Install the reviewed Milestone 3 candidate
 
+> **Historical OBSGod record.** Downloads are offline. Do not run the old
+> commands. Use [current setup](getting-started.md) or [recovery](legacy-cleanup-kit.md).
+
 Candidate **0.1.0-deck.8** was built from exact clean source
 `bf72ca4ae028f78895eadee6d3874734a1cccd05`. All available local checks passed. Actual Steam Deck/OBS33,
 Flatpak/Gamescope/controller/provider/adoption and billing-blocked CI acceptance

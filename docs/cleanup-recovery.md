@@ -6,6 +6,10 @@ optional. Different app and plugin versions do not by themselves mean either
 installation is broken. This contract implements bounded audit issues #101/#102;
 actual supported Decky/SteamOS and provider acceptance remains #86.
 
+For old Desktop files, start with the [read-only inventory](legacy-cleanup-kit.md).
+OBSGod downloads are offline. The removal and recovery commands below
+require a verified full Deckystream runtime.
+
 ## Read-only plugin checks
 
 The panel compares published standard plugin versions with the **loaded plugin**,

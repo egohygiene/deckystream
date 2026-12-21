@@ -1,5 +1,8 @@
 # Pre-migration available-check checkpoint
 
+> **Historical OBSGod record.** Downloads are offline. Do not run the old
+> commands. Use [current setup](getting-started.md) or [recovery](legacy-cleanup-kit.md).
+
 The implementation merged through [#113](https://github.com/szmyty/obsgod/pull/113)
 then [#114](https://github.com/szmyty/obsgod/pull/114). Merge `a315224` matches the
 reviewed `68f7a288` tree; see [continuity](../CONTINUITY.md) for full revisions.

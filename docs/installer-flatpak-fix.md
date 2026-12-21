@@ -1,5 +1,8 @@
 # Flatpak OBS version detection repair
 
+> **Historical OBSGod record.** Downloads are offline. Do not run the old
+> commands. Use [current setup](getting-started.md) or [recovery](legacy-cleanup-kit.md).
+
 The first Roadmap 1 device installation stopped after confirming Decky readiness:
 the installer reported OBS 28+ was required while Discover displayed OBS 33.0.1.
 

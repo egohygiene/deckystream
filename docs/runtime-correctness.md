@@ -1,6 +1,6 @@
 # Runtime correctness checkpoint
 
-Owner-authorized repairs [#96–#100](https://github.com/szmyty/obsgod/pull/106)
+Repairs for [OBSGod #96–#100, PR #106](history/fresh-repository-public-history.json)
 preserve the current deckystream installation and public/legacy control surfaces.
 They do not complete the later cleanup, settings, artwork or device-test stages.
 
