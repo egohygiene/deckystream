@@ -85,7 +85,7 @@ bounded timeouts and cancellation of superseded work. `build` runs native
 Linux/macOS/Windows members; `coverage` records the actual race-enabled Go
 coverage summary without inventing a percentage target. Compare the retained
 summary and profile to a qualified previous revision when evaluating a change.
-`lint` runs full-source formatting, vet and staticcheck 0.8.2 with Go 1.27.4.
+`lint` runs full-source formatting, vet and staticcheck 0.8.2 with Go 1.27.5.
 It replaces the historical floating golangci action and its PR-only new-issue
 filter; it does not claim that legacy mode was executed. The PR dependency
 review job checks newly introduced dependencies against GitHub advisories and

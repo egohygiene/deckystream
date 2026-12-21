@@ -29,7 +29,7 @@ _VERSION_SPEC = importlib.util.spec_from_file_location("generic_release_versions
 VERSIONS = importlib.util.module_from_spec(_VERSION_SPEC)
 _VERSION_SPEC.loader.exec_module(VERSIONS)
 MODULE = "github.com/egohygiene/deckystream"
-GO = "go1.27.4"
+GO = "go1.27.5"
 MAX_FILE = 64 * 1024 * 1024
 MAX_TOTAL = 96 * 1024 * 1024
 TARGETS = {(system, arch, arm) for system in ("linux", "freebsd", "openbsd")

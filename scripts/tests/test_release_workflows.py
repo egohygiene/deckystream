@@ -64,7 +64,7 @@ class ReleaseWorkflowPolicyTests(unittest.TestCase):
     def test_both_reauditing_jobs_use_pinned_tools_and_exact_source(self):
         sections = jobs(self.release)
         for name in ("prepare", "publish"):
-            self.assertIn("go-version: '1.27.4'", sections[name])
+            self.assertIn("go-version: '1.27.5'", sections[name])
             self.assertIn("python-version: '3.12'", sections[name])
             self.assertIn("go mod download", sections[name])
             self.assertIn("ref: ${{", sections[name])

@@ -18,7 +18,7 @@ to stream.
 
 ## Source build
 
-Use [the supported development setup](steam-deck-building.md): Go **1.27.4**,
+Use [the supported development setup](steam-deck-building.md): Go **1.27.5**,
 Node **24.19.0**, npm **11.9.0**, Python **3.12+**, the committed npm lockfile,
 and Docker for the existing pinned native-capture builder. Run the primary
 package build as the non-root checkout owner, including when using act. The

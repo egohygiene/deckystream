@@ -88,7 +88,7 @@ verified delivery. The plan downloads only exact matching unexpired artifacts,
 checks bounded archive paths, then runs the maintained local source/audit tools
 against their bytes; downloaded code is not executed. Publication redoes that
 source audit, so a manually relabelled/rehashed plan cannot turn RC payloads into
-stable artifacts. The build tools remain Go 1.27.4, Node 24.19.0/npm 11.9.0 and
+stable artifacts. The build tools remain Go 1.27.5, Node 24.19.0/npm 11.9.0 and
 Python 3.12; preparation needs the pinned Go toolchain for source audits.
 
 From that exact clean main checkout, local preparation is also available:

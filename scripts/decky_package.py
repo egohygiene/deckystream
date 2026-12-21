@@ -19,7 +19,7 @@ CLI_SHA256 = "0d0f8c127cd3dba12b75f771c786194ca9f4f771b4787ae24de8b1af45af4294"
 CLI_URL = "https://github.com/SteamDeckHomebrew/cli/releases/download/0.0.7/decky-linux-x86_64"
 BUILDER_IMAGE = "ghcr.io/steamdeckhomebrew/builder@sha256:e2616e391f3ae9a46c4cf906b1091220c2506e7fb1301e16a2a72409efbce7c5"
 BUILDER_ALIAS = "ghcr.io/steamdeckhomebrew/builder:latest"
-TOOLS = {"go": "go1.27.4", "node": "24.19.0", "npm": "11.9.0"}
+TOOLS = {"go": "go1.27.5", "node": "24.19.0", "npm": "11.9.0"}
 FRONTEND_FILES = ("index.js", "decky-api.js", "manifest.js", "types.js", "LICENSE.qrcode-generator.txt")
 SHARED_FILES = ("releases.py", "paths.py", "product.py", "bridge.py", "setup.py", "setup.html", "setup.js", "setup.css")
 # This build script validates prepared bytes, not source compilation. It works
