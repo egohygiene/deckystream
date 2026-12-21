@@ -151,7 +151,7 @@ def go_inventory(binary, revision, allow_no_dependencies=False):
         path = Path(temporary) / "deckystream"
         path.write_bytes(binary)
         output = subprocess.check_output(["go", "version", "-m", str(path)], text=True)
-    require(output.splitlines()[0].endswith(": go1.27.4"), "Artifact Go toolchain mismatch")
+    require(output.splitlines()[0].endswith(": go1.27.5"), "Artifact Go toolchain mismatch")
     source_mod = git(revision, "go.mod").decode()
     source_sum = git(revision, "go.sum").decode().splitlines()
     require("\tbuild\tGOARCH=amd64" in output and "\tbuild\tGOOS=linux" in output, "Artifact Go platform mismatch")
@@ -177,7 +177,7 @@ def audit(directory, expected_revision):
     require(re.fullmatch(r"[0-9a-f]{40}", revision) and revision == expected_revision, "Exact source revision mismatch")
     require(re.fullmatch(r"[0-9][A-Za-z0-9.-]{0,79}", version), "Unsafe artifact version")
     require(manifest.get("dirty") is False and manifest.get("platform") == "linux/amd64", "Clean Linux amd64 candidate required")
-    require((manifest.get("go"), manifest.get("node"), manifest.get("npm")) == ("go1.27.4", "24.19.0", "11.9.0"), "Pinned toolchain mismatch")
+    require((manifest.get("go"), manifest.get("node"), manifest.get("npm")) == ("go1.27.5", "24.19.0", "11.9.0"), "Pinned toolchain mismatch")
     names = [f"deckystream-deck_{version}_linux_amd64.tar.gz", "deckystream-decky.zip", "manifest.json"]
     artifacts = {name: (directory / name).read_bytes() for name in names}
     verify_checksum_list((directory / "SHA256SUMS").read_bytes(), artifacts)
@@ -195,7 +195,7 @@ def audit(directory, expected_revision):
         verify_manifest(plugin, plugin_manifest)
         require(all(plugin_manifest.get(key) == value for key, value in {
             "format": "decky-plugin", "revision": revision, "version": version, "dirty": False,
-            "platform": "linux/amd64", "source_tools": {"go": "go1.27.4", "node": "24.19.0", "npm": "11.9.0"}}.items()),
+            "platform": "linux/amd64", "source_tools": {"go": "go1.27.5", "node": "24.19.0", "npm": "11.9.0"}}.items()),
             "Decky manifest identity/toolchain mismatch")
         require(json.loads(plugin["package.json"]) == {"name": "deckystream", "version": version, "license": "MIT",
             "type": "module", "scripts": {"build": "node build/verify.mjs"}}, "Decky package metadata mismatch")

@@ -128,7 +128,7 @@ class ReleaseAuditTests(unittest.TestCase):
             mutate(runtime, plugin, source)
         runtime["deckystream-decky.zip"] = zip_bytes(plugin)
         manifest = {"version": version, "updater_version": version, "revision": revision, "dirty": False, "platform": "linux/amd64",
-                    "go": "go1.27.4", "node": "24.19.0", "npm": "11.9.0", "files": {name: AUDIT.sha(data) for name, data in runtime.items()}}
+                    "go": "go1.27.5", "node": "24.19.0", "npm": "11.9.0", "files": {name: AUDIT.sha(data) for name, data in runtime.items()}}
         runtime["manifest.json"] = AUDIT.canonical(manifest)
         artifacts = {f"deckystream-deck_{version}_linux_amd64.tar.gz": tar_bytes(runtime, "deckystream-" + version),
                      "deckystream-decky.zip": runtime["deckystream-decky.zip"], "manifest.json": runtime["manifest.json"]}
@@ -232,7 +232,7 @@ class ReleaseAuditTests(unittest.TestCase):
             mutate(plugin)
         plugin["manifest.json"] = AUDIT.canonical({"format": "decky-plugin", "revision": "a" * 40,
             "version": "0.1.0-test", "dirty": False, "platform": "linux/amd64",
-            "source_tools": {"go": "go1.27.4", "node": "24.19.0", "npm": "11.9.0"},
+            "source_tools": {"go": "go1.27.5", "node": "24.19.0", "npm": "11.9.0"},
             "files": {name: AUDIT.sha(data) for name, data in plugin.items()}})
 
     def test_standard_plugin_preserves_original_sdk_archive_and_exact_complete_payload(self):

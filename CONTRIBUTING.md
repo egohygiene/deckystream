@@ -31,7 +31,7 @@ permissions that the owner has not supplied.
 ## Set up and check your change
 
 Use the pinned tools and supported commands in
-[Steam Deck building](docs/steam-deck-building.md): Go **1.27.4**, Node
+[Steam Deck building](docs/steam-deck-building.md): Go **1.27.5**, Node
 **24.19.0**, npm **11.9.0**, Python **3.12+**, and staticcheck **0.8.2** for Go
 linting. Install only the tools relevant to your change; a documentation fix does
 not require building a plugin, and the CLI does not require the Decky frontend.
