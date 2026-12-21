@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Plan a fresh public OWNER/deckystream snapshot; --apply alone creates/pushes.
+"""Historical OBSGod migration only. The source was deleted and Deckystream already exists. Do not rerun the migration.
+
+Plan a fresh public OWNER/deckystream snapshot; --apply alone creates/pushes.
 
 Preparation never writes to GitHub. Use a clean checkout at an explicit full SHA.
 An optional new, private local output directory holds source.tar, plan.json and

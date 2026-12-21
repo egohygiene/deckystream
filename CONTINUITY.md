@@ -1,5 +1,16 @@
 # Current work
 
+## OBSGod retirement and recovery — #52, 2026-12-21
+
+The owner deleted the original repository after a verified private restore.
+The [handoff in #1](https://github.com/egohygiene/deckystream/issues/1#5-retire-the-old-project-and-reconcile)
+supersedes earlier retirement plans. The old packet and download URLs are
+offline. Use the [read-only inventory](docs/legacy-cleanup-kit.md) to inspect
+old Desktop files. Actual removal needs the reviewed full runtime. No public
+runtime has been issued. #17 and #18 own installer delivery, #31 and #33 own
+site and support follow-up, and #50 retains the real-device upgrade tests.
+The updater, package name and Go module stay on Deckystream.
+
 ## Owner-requested open-PR integration — 2026-12-05
 
 #45 is merged at `72d83b7c31811fb36cbb9d4297ebd51c9ba2bc13`; #41 at

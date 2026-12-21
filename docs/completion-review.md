@@ -1,5 +1,8 @@
 # Candidate 9 owner and publisher review
 
+> **Historical OBSGod record.** Downloads are offline. Do not run the old
+> commands. Use [current setup](getting-started.md) or [recovery](legacy-cleanup-kit.md).
+
 All required available local checks passed at exact clean source
 `1a482808a8281c8bce092cea057df758836b34e9` (350 tracked files). Candidate:
 **0.1.0-deck.9**. The compatible product remains Decky Stream display name,

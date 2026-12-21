@@ -1,5 +1,8 @@
 # Audio and capture-mode upgrade
 
+> **Historical OBSGod record.** Downloads are offline. Do not run the old
+> commands. Use [current setup](getting-started.md) or [recovery](legacy-cleanup-kit.md).
+
 ## Owner request and observed device result
 
 After following candidate 5.2 instructions, the owner reported that a local clip

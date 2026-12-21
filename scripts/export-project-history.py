@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Capture public tracker history and optional criterion mappings; never migrate.
+"""Historical OBSGod default. Use docs/history/ for the deleted source or specify a live repository explicitly.
+
+Capture public tracker history and optional criterion mappings; never migrate.
 
 No authentication is read or sent. Existing frozen records are unchanged unless
 an explicit output and --replace select a recognized export for this repository.

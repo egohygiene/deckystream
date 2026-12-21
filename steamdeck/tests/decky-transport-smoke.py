@@ -389,8 +389,8 @@ async def desktop_updater_upgrade(fixture, args, work, env, previous_package, pa
     checksums.write_text(hashlib.sha256(args.runtime_archive.read_bytes()).hexdigest() + "  " + archive_name + "\n" +
                          hashlib.sha256((package / "manifest.json").read_bytes()).hexdigest() + "  manifest.json\n")
     responses = {
-        "https://api.github.com/repos/szmyty/obsgod/releases?per_page=100": str(release_list),
-        "https://api.github.com/repos/szmyty/obsgod/commits/v" + version: str(commit),
+        "https://api.github.com/repos/egohygiene/deckystream/releases?per_page=100": str(release_list),
+        "https://api.github.com/repos/egohygiene/deckystream/commits/v" + version: str(commit),
         base_url + "manifest.json": str(package / "manifest.json"),
         base_url + "SHA256SUMS": str(checksums),
         base_url + archive_name: str(args.runtime_archive.resolve()),
@@ -424,7 +424,7 @@ for open_url in (urllib.request.urlopen,urllib.request.build_opener().open):
         for request in (url,urllib.request.Request(url)):
             with open_url(request,timeout=1) as response, open(path,'rb') as expected:
                 assert response.read(32)==expected.read(32)
-    foreign='https://api.github.com/repos/unmapped/fixture/releases'
+    foreign='https://api.github.com/repos/szmyty/obsgod/releases?per_page=100'
     for request in (foreign,urllib.request.Request(foreign)):
         try: open_url(request,timeout=1)
         except OSError as error: assert str(error)=='unexpected fixture network request'

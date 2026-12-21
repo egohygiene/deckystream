@@ -1,9 +1,8 @@
 # Offline landing and documentation preview
 
-Milestone 2 / [#43](https://github.com/szmyty/obsgod/issues/43). The working name
-is Decky Stream; final organization, Identity artwork, domain and hosting are
-pending. This is a neutral provisional design, not accepted final branding.
-It publishes nothing and offers no unqualified new binary download.
+The preview uses `egohygiene/deckystream` and supersedes the original
+OBSGod #43 example. [Deckystream #31](https://github.com/egohygiene/deckystream/issues/31)
+tracks the site and installation walkthrough. Building locally publishes nothing.
 
 ## Build and inspect
 

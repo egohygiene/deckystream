@@ -347,3 +347,16 @@ the creation command. A source snapshot without Git metadata does not preserve
 old GitHub releases, artifact branches, tracker discussions or their URLs.
 Identify those dependencies and preserve recovery evidence before retirement;
 recommend read-only archival if public legacy links still depend on the source.
+
+## OBSGod retirement and download policy — 2026-12-21
+
+The owner replaced the intermediate archive repository with a verified
+private backup and deleted the old GitHub repositories. The old publisher,
+release links and module path are retired. Keep the original identifiers in
+[historical records](docs/history/README.md). Do not repoint old binary URLs
+at new builds or use a private backup as a distribution channel.
+
+Only `egohygiene/deckystream` supplies current packages and update metadata.
+The [read-only inspection path](docs/legacy-cleanup-kit.md) uses pinned
+Deckystream source. Without a verified full runtime, preserve existing files.
+This changes no local data aliases, control locks or release approvals.

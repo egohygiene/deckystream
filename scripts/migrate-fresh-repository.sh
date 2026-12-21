@@ -2,7 +2,9 @@
 # Run with Bash; Python supplies exact argv, process, and path handling.
 set -euo pipefail
 exec python3 - "$@" <<'PY'
-"""Fetch one pinned public source, export history, then prepare or explicitly apply.
+"""Historical OBSGod migration only. The source was deleted and Deckystream already exists. Do not rerun the migration.
+
+Fetch one pinned public source, export history, then prepare or explicitly apply.
 
 All workspaces and private logs survive success, failure and interruption.
 No packages, global configuration, issues, releases or automatic cleanup.

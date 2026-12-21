@@ -1,5 +1,11 @@
 # OBSGod history and criterion carry-forward
 
+> **Historical export instructions.** The original repository has been
+> deleted. Use the [migration snapshot](fresh-repository-public-history.json),
+> [original mapping](fresh-repository-issue-mapping.json) and
+> [updated handoff](https://github.com/egohygiene/deckystream/issues/1#5-retire-the-old-project-and-reconcile).
+> The default capture and retirement commands below can no longer fetch OBSGod.
+
 [The memorial](../../MEMORIAL.md) tells the short story. The existing
 [`obsgod-github.json`](obsgod-github.json) is the frozen, pre-memorial capture of
 40 issues and 32 PRs. It is not a final retirement export and should not churn

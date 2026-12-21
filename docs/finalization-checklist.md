@@ -1,8 +1,9 @@
 # Finalize deckystream: verify, test, fix and release
 
-Issue-body template for the actual new repository. Create it only after the
-destination exists; replace this paragraph with its real repository/source/
-snapshot and migration receipt links. No case below is prefilled as passed.
+[Deckystream #1](https://github.com/egohygiene/deckystream/issues/1) holds
+the live status. The [migration receipt](evidence/fresh-repository-recovery.json)
+and [retirement decision](../DECISIONS.md#obsgod-retirement-and-download-policy--2026-12-21)
+record the handoff. Legacy issue numbers below identify the preserved tracker.
 
 This consolidates remaining old-repository szmyty/obsgod#46, szmyty/obsgod#79, szmyty/obsgod#82, szmyty/obsgod#83, szmyty/obsgod#85, szmyty/obsgod#86, szmyty/obsgod#87,
 szmyty/obsgod#88 and szmyty/obsgod#95 work. The full original 230-criterion ledger and dependencies remain
@@ -20,8 +21,8 @@ administrative, not evidence. Optional old szmyty/obsgod#89 login research stays
 - [ ] Pin the actual published Identity release and tools; complete selected
   source/license/attribution/usage decisions and verify governed brand exports.
   Existing concept/export checks do not invent production approval.
-- [ ] Resolve generic CLI module/install instructions before the old repository
-  is retired. A new repository URL does not change the retained Go module path.
+- [x] Move the Go module to `github.com/egohygiene/deckystream`. See the
+  [CLI build](cli-usage.md#build-from-source) and [API import](api-v1.md).
 
 ## 2. Produce the exact finished test candidate — old szmyty/obsgod#85
 
@@ -76,12 +77,10 @@ or explicit skipped/unavailable/unrun → repair/new candidate → affected rete
 
 ## 5. Retire the old project and reconcile
 
-- [ ] After the accepted new release, refresh old tracker/criterion mappings and
-  preserve source, release/artifact bytes, notices, history and rollback recovery.
-  A source copy without `.git` omits Git objects and remote GitHub data.
-- [ ] Record the exact `szmyty/archive` copy and the explicitly chosen archive/
-  deletion disposition, including broken legacy URL and Go-module consequences.
-  Never include old-repo deletion in an install or initial migration command.
-- [ ] Link actual new acceptance back to the old issues; close only supported
-  criteria, or record administrative supersession separately. Reconcile the old
-  parent last. Then only the separately carried OAuth research issue remains open.
+- [x] Preserve source, history, tracker, notices and artifacts in the verified
+  private backup. The owner retired OBSGod and dropped the intermediate copy.
+- [x] Map all ten remaining issues into [the new tracker](https://github.com/egohygiene/deckystream/issues/1#5-retire-the-old-project-and-reconcile).
+  The deleted repository's downloads are unavailable. Follow the
+  [recovery guide](legacy-cleanup-kit.md).
+- [ ] Reconcile all 230 criteria against actual evidence in #1, including
+  device testing, independent adoption and release approval.

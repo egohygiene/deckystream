@@ -16,7 +16,7 @@ stream. Current testing and release work is tracked in
 | Choose quality and capture settings | [Quality profiles](advanced-profiles.md), [between-game media](idle-media.md) |
 | Record, replay and export clips | [Recording and replay](recording-replay.md) |
 | Understand status or recover safely | [Stream health](stream-health.md), [runtime recovery](runtime-resilience.md), [support](../SUPPORT.md) |
-| Update, uninstall or inspect an older installation | [Steam Deck guide](steam-deck.md#updates-and-recovery), [legacy cleanup](legacy-cleanup-kit.md) |
+| Update, uninstall or inspect an older installation | [Steam Deck guide](steam-deck.md#updates-and-recovery), [read-only Desktop inventory and cleanup](legacy-cleanup-kit.md) |
 | Work through the device tests | [Testing booklet](testing-booklet.md), [printable PDF](testing-booklet.pdf), [results template](testing-results-template.md) |
 
 Use the exact installable plugin ZIP and checksums supplied with your selected
@@ -51,6 +51,12 @@ and [current work](../CONTINUITY.md). Use the pinned tools in the build guide.
 | Report a bug or vulnerability | [Support](../SUPPORT.md), [security reporting](../SECURITY.md) |
 
 ## Evidence and history
+
+The original OBSGod repository was deleted. Old links, download commands
+and publisher examples in archived records are historical. Use the
+[local issue and PR snapshot](history/fresh-repository-public-history.json)
+for original ticket numbers and [the handoff](https://github.com/egohygiene/deckystream/issues/1#5-retire-the-old-project-and-reconcile)
+for remaining work. A deleted URL cannot prove the identity of a new build.
 
 - [Finalization #1](https://github.com/egohygiene/deckystream/issues/1) links the
   current source, automated checks and remaining owner acceptance. A passing CI
