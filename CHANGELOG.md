@@ -27,6 +27,10 @@ Prepared source notes; not publication, device acceptance or a support promise. 
 - build(deps-dev): bump rollup from 4.68.7 to 4.68.9 in /steamdeck/decky ([2571c8c](https://github.com/egohygiene/deckystream/commit/2571c8c707d299da006034d4baf53394018845d9))
 - build(deps-dev): bump @decky/ui from 4.16.5 to 5.0.2 in /steamdeck/decky ([b2bb1c2](https://github.com/egohygiene/deckystream/commit/b2bb1c29b65723235ba10b7c2fc29a3e0fb17820))
 - build(deps-dev): bump rollup from 4.68.9 to 4.69.2 in /steamdeck/decky ([8b8ec3b](https://github.com/egohygiene/deckystream/commit/8b8ec3b881d1edeae6eb2aa5d92e3e04c3f5969a))
+- build(deps): bump actions/setup-node ([3f14525](https://github.com/egohygiene/deckystream/commit/3f145253ce789bb87376172ce549535b4b5c2559))
+- build(deps): bump the routine-npm group ([78979ac](https://github.com/egohygiene/deckystream/commit/78979acff513187ec8604288da66d77661f492d2))
+- build(deps): bump actions/setup-node from 7.1.0 to 7.2.0 in the routine-actions group (#46) [skip ci] ([7832cd7](https://github.com/egohygiene/deckystream/commit/7832cd79e7cb551473727ecbb1bb5ad4751b00d6))
+- build(deps): integrate the routine Decky dependency updates (#47) [skip ci] ([ea7598a](https://github.com/egohygiene/deckystream/commit/ea7598a33bf8010ef9e1a21b9240dbbb52bbc7d8))
 
 ### Internal work
 
@@ -86,6 +90,11 @@ Prepared source notes; not publication, device acceptance or a support promise. 
 - Merge remote-tracking branch 'origin/main' into work/ui5-integration ([7bf57cb](https://github.com/egohygiene/deckystream/commit/7bf57cba7c13e8eba9ce537a834ca71e6ec7b3fd))
 - Qualify UI development update without changing shipped frontend ([0797d9c](https://github.com/egohygiene/deckystream/commit/0797d9ce667ce4db6eb63b881f0cc1ffbe3a3566))
 - Merge pull request #35 from egohygiene/dependabot/npm_and_yarn/steamdeck/decky/decky/ui-5.0.2 ([e18955e](https://github.com/egohygiene/deckystream/commit/e18955e71946511f0245ca3ee283fb2352424b6a))
+- docs: replace retired OBSGod recovery paths with verified Deckystream guidance ([c56a90d](https://github.com/egohygiene/deckystream/commit/c56a90dd28518976d4fd1be945f055d2c7895380))
+- build: patch Go and x/net to clear the Steam Deck security check ([937f26a](https://github.com/egohygiene/deckystream/commit/937f26a110057567bfcd2effebedc6e2c62c0707))
+- Merge pull request #56 from egohygiene/codex/deckystream-go-security-december ([dcd8b5e](https://github.com/egohygiene/deckystream/commit/dcd8b5e4c294dd745603ca1f7e73f1ff8440c8e4))
+- Merge branch 'main' into codex/52-retire-obsgod-links ([fb27eb7](https://github.com/egohygiene/deckystream/commit/fb27eb754ecddfe88d6762d188b78cd358331258))
+- Merge pull request #55 from egohygiene/codex/52-retire-obsgod-links ([157f470](https://github.com/egohygiene/deckystream/commit/157f470e6790719d996e1f0de33bdeec01630222))
 
 <!-- deckystream-release-version:end:1.0.0-rc.1 -->
 
